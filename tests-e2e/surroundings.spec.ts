@@ -116,7 +116,13 @@ test("the columns stand clear of the reader at its edge, and Esc gives them the 
   await open(page, "?note=notes%2Fa.md&plane=surroundings");
   await expect(page.locator("#reader")).toHaveClass(/open/);
   const right = () => page.locator('.surroundings-col[data-side="outgoing"]').evaluate((el) => el.getBoundingClientRect().right);
-  const reader = await page.locator("#reader").evaluate((el) => el.getBoundingClientRect().left);
+  /* The reader slides in by a transition after it takes the class `open`, and a
+     busy machine slows the slide: its edge is read once the slide is over, or
+     both measures below compare with a panel still off the screen. */
+  const reader = await page.locator("#reader").evaluate(async (el) => {
+    await Promise.all(el.getAnimations().map((a) => a.finished));
+    return el.getBoundingClientRect().left;
+  });
   await expect.poll(right).toBeLessThanOrEqual(reader + 1);
   await page.keyboard.press("Escape");
   await expect(page.locator("#reader")).not.toHaveClass(/open/);
