@@ -527,7 +527,8 @@ async function writing(){
      far.created === true, JSON.stringify(far));
   ok("and it is said, naming the base nothing here could reach",
      far.notices.length === 1 && far.notices[0].includes("'far'")
-     && far.notices[0].includes("not on this machine"), JSON.stringify(far.notices));
+     && far.notices[0].includes("no base connected here declares that name")
+     && !far.notices[0].includes("not on this machine"), JSON.stringify(far.notices));
   ok("and the check that follows calls it unchecked, not broken",
      far.check?.broken.length === 0 && far.check?.unchecked.length === 1,
      JSON.stringify(far.check));

@@ -104,6 +104,11 @@ for (const entry of PAGE_SCRIPTS)
 const vendored = existsSync(prebuilt(installed, "vendor"))
   && PAGE_SCRIPTS.every((entry) => !readFileSync(prebuilt(installed, entry), "utf8").includes("__kbddVendor="));
 ok("and carries React once, beside the pages, not inside each", vendored, JSON.stringify(files.filter((f) => f.startsWith("bundles/"))));
+/* npm shows the README as the package's page, and front matter there reads as
+   text: the copy in the package starts at its heading. */
+const readme = readFileSync(join(installed, "README.md"), "utf8");
+ok("the packaged README starts at its heading, with no front matter",
+   readme.startsWith("# ") && readme.includes("npm i -g @kubabureau/kbdd"), readme.slice(0, 80));
 /* The package is a copy of React too, so the notices MIT asks for go with it. */
 const third = join(installed, "THIRD-PARTY-NOTICES");
 ok("and the full licences of what it embeds, beside its own",

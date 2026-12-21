@@ -96,7 +96,7 @@ The third is the exception: every fault against a demand that carries `backlink`
 
 A notice is not a lesser thing than a refusal: an answer that calls itself clean while its own `check` names the note just written is worse than a refusal.
 
-The fourth is a link into another base that cannot be checked from here. Either the base is not on this machine, so the link is written and not checked ([ADR-0008](../02-decisions/ADR-0008-unverifiable-is-not-broken.md)); or a connected base cannot be read, so nothing can tell whether the named base is here. The notice says which of the two it is.
+The fourth is a link into another base that cannot be checked from here. Either no base connected here declares that name, so the link is written and not checked ([ADR-0008](../02-decisions/ADR-0008-unverifiable-is-not-broken.md)); or a connected base cannot be read, so nothing can tell whether the named base is here. The notice says which of the two it is.
 
 ### Whose trouble it is
 

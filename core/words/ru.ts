@@ -140,7 +140,7 @@ export const ru = {
   "markdown.not_exported": "Этот документ не попал в экспорт базы",
   "markdown.open_in_base": (p: { base: string }) => `Открыть в базе «${p.base}»`,
   "markdown.in_base": (p: { base: string }) => `Заметка в базе «${p.base}»`,
-  "markdown.in_base_absent": (p: { base: string }) => `Заметка в базе «${p.base}»: этой базы нет на этой машине`,
+  "markdown.in_base_absent": (p: { base: string }) => `Заметка в базе «${p.base}»: ни одна подключённая здесь база так не называется`,
   "markdown.project_file": "Файл проекта, а не заметка базы",
   "plane.map": "Карта",
   "plane.surroundings": "Окрестность",
