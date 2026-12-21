@@ -127,6 +127,8 @@ A comment here carries a reason, not a retelling of the code: why the code is so
 
 Check before claiming it is done: `kbdd check`, `npm test`, `npm run lint`, `npm run typecheck` — and read the resulting diffs. The git hooks from `.githooks/` (turned on by `npm ci`) run all four, but a hook reads the working tree, not the index: `--no-verify` and a partial commit get past it, so run them by hand anyway. Report the problems found, minor and uncertain ones included, with an estimate of severity.
 
+CI (`.github/workflows/ci.yml`) runs the linter, the typecheck, the unit suites and `kbdd check` on Linux and macOS, on the lowest Node that `engines` allows and on the newest long-term one, for every push and pull request to `develop` and `main`. Its browser job is allowed to fail, because the browser tests are sensitive to load; the pre-push hook is where they must be green.
+
 **A new rule is confirmed by a mutation.** A green test proves that the code passes the test, not that the rule holds. What proves it is the rule broken in the code, with the test turning red. Mutate one thing at a time, and each form of the rule separately: a general check “the field is filled in” lets through every case where it is filled in wrongly. A surviving mutation means one of two things — the test asks the wrong question, or the rule is superfluous — and both answers are worth knowing.
 
 When you mutate something that goes into the built page, rebuild between mutations: the browser test reads the artefact, not the template, and without a rebuild it goes green on the artefact of the build before.

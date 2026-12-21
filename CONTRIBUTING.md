@@ -10,7 +10,7 @@ The repository follows GitFlow. `develop` is the default branch: work goes on a 
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/), and one commit holds one logical change.
 
-Before a pull request: `npm run lint`, `npm run typecheck`, `npm test` and `kbdd check`, which the git hooks also run. A change that a base can feel is written in `CHANGELOG.md` under `## [Unreleased]`, in the form its head describes.
+Before a pull request: `npm run lint`, `npm run typecheck`, `npm test` and `kbdd check`, which the git hooks also run. CI runs the linter, the typecheck, the unit suites and `kbdd check` on Linux and macOS for every push and pull request to `develop` and `main` (`.github/workflows/ci.yml`). Its browser job may fail without failing the run: the browser tests are sensitive to load, and the pre-push hook is where they must be green. A change that a base can feel is written in `CHANGELOG.md` under `## [Unreleased]`, in the form its head describes.
 
 A decision about how the tool is built is an ADR in [the tool's own base](kb/README.md), written by [the conventions](kb/00-meta/conventions.md): the context, the options that are not taken and why. A change that moves the architecture updates the module map and the notes in the same change.
 

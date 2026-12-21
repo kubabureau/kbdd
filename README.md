@@ -1,6 +1,6 @@
 # kbdd
 
-[![npm](https://img.shields.io/npm/v/@kubabureau/kbdd?label=npm)](https://www.npmjs.com/package/@kubabureau/kbdd) [![licence](https://img.shields.io/npm/l/@kubabureau/kbdd?label=licence)](LICENSE)
+[![CI](https://github.com/kubabureau/kbdd/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/kubabureau/kbdd/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/@kubabureau/kbdd?label=npm)](https://www.npmjs.com/package/@kubabureau/kbdd) [![licence](https://img.shields.io/npm/l/@kubabureau/kbdd?label=licence)](LICENSE)
 
 **kbdd checks a folder of markdown notes the way a test suite checks code.** A broken link, a note without a section it must have, or a diagram that differs from its data turns the check red, so the notes that a person and an AI agent work from do not go stale in silence.
 
@@ -117,7 +117,7 @@ flowchart TD
 
 - **Version.** kbdd is at 0.x, and three things that others rely on can still change: what `kbdd check` demands of a base, the commands and flags of the CLI, and the tools of the MCP server. While the version is 0.x, a change that breaks one of them raises the minor number, and every other change raises the patch number, which is how npm reads `^0.8.0`. A change that turns a green base red comes with its migration in the section `### Bases` of [the changelog](CHANGELOG.md) ([ADR-0021](kb/02-decisions/ADR-0021-versions.md)).
 - **Node.** 22.18 or newer. An older node stops every command with one line that names the version it needs.
-- **Platforms.** kbdd is developed on macOS, and the whole test run is green there. On Linux the unit suites and `kbdd check` pass in a container; no automatic run repeats that for each change. Windows is not tested. The code branches on the platform in one place, the program that shows a folder: `open` on macOS, `explorer` on Windows, `xdg-open` elsewhere.
+- **Platforms.** kbdd is developed on macOS. For every push and pull request, CI runs the linter, the typecheck, the unit suites and `kbdd check` on macOS and on Linux, each on Node 22.18 and on the newest long-term version. The browser tests run before a push, on the machine of the person who pushes, and in a CI job on Linux that may fail without failing the run, because they are sensitive to load. Windows is not tested. The code branches on the platform in one place, the program that shows a folder: `open` on macOS, `explorer` on Windows, `xdg-open` elsewhere.
 - **Browsers.** The browser tests run in Chromium.
 - **Languages.** The interface speaks English and Russian. A base declares its own language, and its notes can be in any ([Data format](#data-format)).
 
