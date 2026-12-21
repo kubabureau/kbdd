@@ -1,0 +1,54 @@
+# What the base knows about itself.
+#
+# A demo base: the notes of Quillfield Tool Library, an invented neighbourhood
+# library that lends tools instead of books. Everything in it is made up. It
+# exists to show what kbdd does with a base that is alive: declared types,
+# links, a superseded decision, a diagram and a neighbour.
+
+# What the base calls itself. A neighbour names it by this word, not by the
+# word it is connected under on somebody's machine (ADR-0007 in kbdd's base).
+name: tool-library
+
+# The order of the types is the order of the chips on the map. A colour is a
+# preset '1'-'6' of the palette, which follows the theme, or a hex.
+types:
+  - id: decision
+    label: Decisions
+    color: '2'
+  - id: policy
+    label: Policies
+    color: '3'
+  - id: catalogue
+    label: Catalogue
+    color: '4'
+  - id: index
+    label: Indexes
+
+default: index
+
+# What a note must carry. Declared means checked: `kbdd check` goes red when a
+# note does not meet a demand.
+required:
+  # A superseded decision names the decision that replaced it, under the
+  # heading "Closed by", and that decision links back.
+  - when: {status: [superseded]}
+    section: Closed by
+    backlink: true
+
+  # A proposed decision lists what the library must find out before it
+  # accepts or rejects it.
+  - when: {type: decision, status: [proposed]}
+    section: What to learn
+
+# The paths kbdd reads as notes, from the root of this folder.
+knowledge:
+  - README.md
+  - decisions
+  - policies
+  - catalogue
+
+# The neighbours. Left: the word the prose of this base writes in a link, as in
+# `handbook:procedures/safety-briefing.md`. Right: the name the neighbour
+# declares for itself. The registry of the machine finds the folder.
+bases:
+  handbook: volunteer-handbook

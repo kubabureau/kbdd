@@ -1,0 +1,47 @@
+# The declared relations between the notes of this base. They give the map
+# edges that the prose does not have: the second half of the pair "declared
+# against written", without which a test of two sources of edges checks one.
+
+schema: steps
+
+entities:
+  - id: s-boundary
+    type: step
+    label: Граница
+    note: notes/boundary-links.md
+  - id: s-bases
+    type: step
+    label: Несколько баз
+    note: notes/many-bases.md
+  - id: s-app
+    type: step
+    label: Приложение
+    note: notes/application.md
+  - id: c-project
+    type: check
+    label: База как проект
+    note: notes/base-is-project.md
+  - id: c-atlas
+    type: check
+    label: Атлас
+    note: notes/one-atlas.md
+  - id: c-layers
+    type: check
+    label: Слои
+    note: notes/layers.md
+
+relations:
+  - {type: guards, from: c-project, to: s-boundary}
+  - {type: guards, from: c-project, to: s-bases}
+  - {type: guards, from: c-atlas, to: s-bases}
+  - {type: guards, from: c-atlas, to: s-app}
+  - {type: guards, from: c-layers, to: s-app}
+  - {type: guards, from: c-layers, to: s-boundary}
+
+# Without a view the model gives no graph: the map takes its edges from
+# graphs, and a view is what makes a model a graph. One is enough.
+views:
+  - id: steps-guarded
+    title: Что чем сторожится
+    target_note: notes/README.md
+    group_by: type

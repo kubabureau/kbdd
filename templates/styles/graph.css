@@ -1,0 +1,126 @@
+/* The map and the inline diagrams. */
+/* ---------- graph ---------- */
+/* The gesture belongs to the map, not to the browser. Without this a finger
+   scrolls the page and two fingers scale the whole application — the browser
+   answering, with the page, a question that was asked of the map. The callout
+   goes with it: a long press here opens the base menu, not iOS's own. */
+#stage{position:fixed;inset:0;z-index:1;touch-action:none;-webkit-touch-callout:none;
+       user-select:none;-webkit-user-select:none}
+/* Said again inside the SVG, because WebKit does not carry `user-select` into
+   SVG text. The node labels are real text, and on iOS a press held over the map
+   — which is how the one-handed zoom begins — finds a word in one, selects it
+   without showing it, and puts the system's Copy / Look Up bar over the map. A
+   canvas has no words to find; a map drawn in SVG has, and has to say this.
+
+   No test holds this line: Chromium does carry the property inward, so there it
+   is redundant and a test would pass with it gone. It is here for the engine
+   that does not, and the phone is the only place it can be seen. */
+#svg,#svg text{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#svg{width:100%;height:100%;display:block;cursor:grab}
+#svg.panning{cursor:grabbing}
+.edge{stroke:var(--line);fill:none}
+/* The area one base occupies on an atlas. Faint on purpose: it answers «where
+   does this base end» and then gets out of the way of the nodes, which are what
+   the map is actually about. */
+.hull{fill:var(--c-base);fill-opacity:.055;stroke:var(--c-base);stroke-opacity:.35;
+  stroke-width:1.5;stroke-dasharray:10 7}
+.hull-name{fill:var(--c-base);fill-opacity:.75;font-size:26px;font-weight:600;
+  letter-spacing:.04em;pointer-events:none}
+.edge.sem{stroke:var(--accent);stroke-opacity:.55}
+/* The edges of the selection (glow() in render.ts). The near stop is at the
+   selected note and takes the ring's colour; the far one is at the neighbour and
+   is the plain line. Full strength for both kinds of edge: a declared relation
+   lit at its usual half would start dimmer than a prose link, and lit whole it
+   would look exactly as it does unselected. */
+#glows .near{stop-color:var(--accent)}
+#glows .far{stop-color:var(--line)}
+.edge.lit{stroke-opacity:1}
+.edge.both{stroke:var(--accent);stroke-opacity:1}
+.node{cursor:pointer}
+/* A click here does not open a note, it goes into a base. The cursor has to say
+   so before the click, or the two gestures look the same and one of them
+   surprises (ADR-0006). */
+.node.hole{cursor:zoom-in}
+.node.hole circle{fill-opacity:.16;stroke:var(--c-base);stroke-opacity:.7;stroke-width:2}
+.node.hole:hover circle{fill-opacity:.28;stroke:var(--accent)}
+.node .count{font-size:var(--text-sm);fill:var(--muted);text-anchor:start;
+  pointer-events:none;font-variant-numeric:tabular-nums}
+.node circle{stroke:var(--bg);stroke-width:2.5}
+/* Tracking here is zero on purpose. The 4px halo outlines every letter and eats
+   the gap between them; negative tracking piles onto that and the label starts
+   to run together. For tighter labels, shrink the halo, not the tracking. */
+.node text{
+  font-size:var(--text-sm);fill:var(--ink);text-anchor:middle;pointer-events:none;
+  paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;
+  letter-spacing:0;
+}
+.node circle{transition:stroke-width var(--motion-fast) var(--ease)}
+.node:hover circle{stroke:var(--accent)}
+.dim{opacity:.08}
+.node.hit circle{stroke:var(--accent);stroke-width:3}
+.node.sel circle{stroke:var(--accent);stroke-width:3.5}
+.node.sel text{font-weight:600}
+/* The node the keys stand on (keyboard.ts): the ring of the hover, a
+   shade stronger, in place of the browser's box around the group. */
+.node:focus{outline:none}
+.node:focus-visible circle{stroke:var(--accent);stroke-width:3.5}
+.node:focus-visible text{text-decoration:underline}
+#band{fill:var(--accent);fill-opacity:.10;stroke:var(--accent);stroke-width:1;stroke-dasharray:4 3;visibility:hidden}
+#band.on{visibility:visible}
+
+/* inline diagrams: same data and same look as the map */
+#body .diagram{margin:1.4em -8px;overflow-x:auto}
+#body .dg{width:100%;height:auto;display:block;min-width:520px}
+.dg-band{fill:var(--accent-soft);stroke:var(--line);stroke-width:1}
+.dg-band-label{font-size:var(--text-xs);fill:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.dg-edge{stroke:var(--line);stroke-width:1.4}
+.dg-arrow{fill:var(--line)}
+.dg-edge-label{font-size:9.5px;fill:var(--muted);text-anchor:middle;
+  paint-order:stroke;stroke:var(--panel);stroke-width:3px;stroke-linejoin:round}
+.dg-node{
+  height:100%;box-sizing:border-box;padding:8px 10px;border-radius:var(--r-md);
+  background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--dot);
+  display:flex;flex-direction:column;gap:2px;justify-content:center;overflow:hidden;
+}
+.dg-node b{font-size:var(--text-sm);font-weight:600;line-height:1.25;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dg-node span{font-size:var(--text-xs);color:var(--muted);line-height:1.3;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dg-node.linked{cursor:pointer}
+.dg-node.linked:hover{border-color:var(--accent)}
+/* A box that opens a note is a button, drawn as a plain box. */
+button.dg-node{width:100%;text-align:left}
+.dg-node.linked:focus-visible{outline:none;border-color:var(--accent);box-shadow:var(--ring)}
+
+@media (max-width:720px){
+  /* One place for the panel and no choice to make: the chooser is absent rather
+     than greyed out, because a bar that already wraps to three rows has nothing
+     to spare for a control with nothing behind it. */
+  :root{--reader-w:100vw;--reader-right:0px}
+  #btn-place{display:none}
+  #count{display:none}
+  /* The panel is full width here, so there is nowhere to push the corner to. */
+  #mini{display:none}
+
+  /* The bar wraps instead of running off the edge. At 390px it holds 570px of
+     content, and a fixed bar clips rather than scrolls — unwrapped, Fit
+     (`map.fit`), Layout (`map.layout`) and the theme would sit past the right
+     edge, drawn and unreachable, with nothing saying so. Nothing here places a row: the items wrap where
+     they must, which is the only arrangement that survives a base with a long
+     name. Only the chips are placed, because they need the whole width. */
+  #bar{flex-wrap:wrap;row-gap:8px;column-gap:8px}
+  /* A base titles itself, so the title is as long as somebody made it. Cut with
+     an ellipsis rather than allowed to push the row apart. */
+  #brand{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  /* The chips come back, as one line that scrolls under a finger rather than as
+     five that push the map off the screen. `pan-x` is the whole gesture: the
+     strip takes a horizontal drag and nothing else, so a diagonal one is not
+     handed to the browser as a swipe of its own. `contain` keeps the end of the
+     strip from becoming the gesture that leaves the page. The scrollbar is
+     hidden because this width is a phone, where it is drawn over the chips and
+     never asked for; the chip cut off at the edge is the affordance. */
+  #chips{order:1;flex:0 0 100%;min-width:0;flex-wrap:nowrap;
+         overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x;
+         scrollbar-width:none}
+  #chips::-webkit-scrollbar{display:none}
+}

@@ -1,0 +1,15 @@
+#!/bin/sh
+# The whole suite, at the last moment it is still cheap to be wrong.
+#
+# The browser layer is where the flakes live — a test that passes alone and
+# fails under parallel workers is the shape they take here — and about a
+# minute and a half is worth paying once per push rather than once per commit.
+# It needs Playwright's Chromium: `npx playwright install chromium` once per
+# clone.
+#
+# This is the rubicon: where the command is an `npm link` symlink into every
+# project the tool serves, a pushed break is a broken command everywhere at
+# once, not a problem waiting at somebody's next install.
+set -e
+
+npm test

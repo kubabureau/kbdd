@@ -1,0 +1,36 @@
+# What the base knows about itself.
+#
+# A demo base: the handbook for the volunteers of Quillfield Tool Library, an
+# invented neighbourhood library that lends tools. Everything in it is made up.
+# It is the neighbour of the library's own base, and the two link both ways.
+
+name: volunteer-handbook
+
+types:
+  - id: procedure
+    label: Procedures
+    color: '1'
+  - id: role
+    label: Roles
+    color: '5'
+  - id: index
+    label: Indexes
+
+default: index
+
+# A procedure is something a volunteer does with the handbook open. Without
+# numbered steps it is an essay, so `kbdd check` asks for them.
+required:
+  - when: {type: procedure}
+    section: Steps
+
+knowledge:
+  - README.md
+  - roles
+  - procedures
+
+# The library's base, under a word of this base's own. It is not the word the
+# library uses for itself: the left half belongs to the prose that writes it,
+# the right half is the name the library declares.
+bases:
+  library: tool-library

@@ -1,0 +1,249 @@
+{
+  "_comment": "Node positions of the kb.html map. Machine-owned: drag the nodes on the map, do not hand-edit.",
+  "nodes": {
+    "ADR-0001-pattern-reference": [
+      -1248,
+      -347
+    ],
+    "ADR-0002-set-row-symbol": [
+      -1770,
+      -478
+    ],
+    "ADR-0003-panel-series-dimension": [
+      -1723,
+      -115
+    ],
+    "ADR-0004-an-path-circle": [
+      -1094,
+      -167
+    ],
+    "ADR-0005-border-graph": [
+      -1242,
+      -77
+    ],
+    "ADR-0006-corner-picture": [
+      -1311,
+      -197
+    ],
+    "ADR-0007-row-symbol-it-collection": [
+      -1759,
+      -789
+    ],
+    "ADR-0008-card-pattern": [
+      -1453,
+      -780
+    ],
+    "ADR-0009-surface-file": [
+      -1265,
+      -487
+    ],
+    "ADR-0010-label-page-shape": [
+      -1026,
+      -348
+    ],
+    "ADR-0011-spectrum-layer": [
+      -825,
+      -400
+    ],
+    "ADR-0012-description-rule": [
+      -1541,
+      -1004
+    ],
+    "ADR-0013-box-card-property-tag-block-a-outcome-is-to-in": [
+      -1020,
+      -930
+    ],
+    "ADR-0014-page-in-a-outcome": [
+      -287,
+      3
+    ],
+    "ADR-0015-set-layer": [
+      -859,
+      -1068
+    ],
+    "ADR-0016-label-page-shape-part": [
+      -1081,
+      -764
+    ],
+    "ADR-0017-rule-box-card-box-chart": [
+      -73,
+      40
+    ],
+    "ADR-0018-picture-block-in-component": [
+      -201,
+      -11
+    ],
+    "ADR-0019-card-border-page-in-panel-line": [
+      -792,
+      -52
+    ],
+    "ADR-0020-boundary-is-rule": [
+      321,
+      146
+    ],
+    "ADR-0021-presentation-in-tag-figure": [
+      -62,
+      85
+    ],
+    "ADR-0022-box-card-block-page-dot-set-collection": [
+      -161,
+      181
+    ],
+    "ADR-0023-rule-box-card-box-the-pattern": [
+      116,
+      136
+    ],
+    "ADR-0024-card-surface-on-a-form-part-in-record": [
+      -158,
+      304
+    ],
+    "ADR-0025-point-diagram-table-tag-surface-arc-scale-page": [
+      138,
+      227
+    ],
+    "ADR-0026-a-outcome-label-a-parameter-is-dot-set-form": [
+      94,
+      92
+    ],
+    "ADR-0027-a-page-document-rule-a-line-form-frame": [
+      353,
+      197
+    ],
+    "ADR-0028-box-relation-in-point-at-in-figure": [
+      404,
+      64
+    ],
+    "ADR-0029-a-relation-in-box-reference": [
+      209,
+      94
+    ],
+    "ADR-0030-box-projection-segment-on-box-page-part-document-to": [
+      463,
+      130
+    ],
+    "ADR-0031-graph-background-field-tag-dimension-symbol": [
+      -600,
+      -660
+    ],
+    "ADR-0032-in-panel-card-in-a-record-tag-mark-in-dot-sketch": [
+      -600,
+      -240
+    ],
+    "ADR-0033-box-card-in-position-block-dot": [
+      -600,
+      -540
+    ],
+    "ADR-0034-dimension-distribution-tag-in-diagram-page": [
+      -250,
+      -640
+    ],
+    "ADR-0035-box-card-page-document-on-section-parameter": [
+      -250,
+      -400
+    ],
+    "ADR-0036-dimension-frame-way-box-point-tag-box-page-card-box-sequence": [
+      -250,
+      -520
+    ],
+    "ADR-0037-box-page-picture-box-card-tag-dot-legend": [
+      -250,
+      -280
+    ],
+    "CLAUDE": [
+      -412,
+      -1347
+    ],
+    "README": [
+      270,
+      338
+    ],
+    "dot-0031.rule-box-label-graph-relation-on": [
+      459,
+      -29
+    ],
+    "construction": [
+      -4,
+      -541
+    ],
+    "layer-it-layer-frame": [
+      426,
+      -706
+    ],
+    "box-box-it-it-field": [
+      1060,
+      -580
+    ],
+    "dimension-frame": [
+      1060,
+      -340
+    ],
+    "rule-in-panel-file": [
+      381,
+      -78
+    ],
+    "boundary-at-box-channel": [
+      435,
+      -935
+    ],
+    "rule-a-outcome-block": [
+      242,
+      -97
+    ],
+    "key-a-page-record-a-mark": [
+      680,
+      -47
+    ],
+    "box-edge-on-screen": [
+      780,
+      -640
+    ],
+    "box-page-node-it-field": [
+      780,
+      -280
+    ],
+    "box-row-is-in-property": [
+      780,
+      -520
+    ],
+    "box-symbol-panel": [
+      780,
+      -400
+    ],
+    "composition": [
+      -226,
+      -1131
+    ],
+    "decisions": [
+      -522,
+      -1461
+    ],
+    "corner-sequence": [
+      -341,
+      -778
+    ],
+    "category-is-rule": [
+      -358,
+      -1040
+    ],
+    "spectrum-tag-table": [
+      -242,
+      -994
+    ],
+    "kb/README.md": [
+      273,
+      284
+    ],
+    "projection-spectrum-sequence": [
+      641,
+      -987
+    ],
+    "at-table": [
+      505,
+      -1026
+    ],
+    "diagram-file-the": [
+      298,
+      18
+    ]
+  }
+}

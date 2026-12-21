@@ -1,0 +1,16 @@
+{
+  // The shell's TypeScript: the domain's options plus node. The domain keeps its
+  // own check without it (../tsconfig.json), so a rule that reaches for
+  // `process` still fails there. The node types are pinned to the major of the
+  // engine floor in package.json: an API newer than the oldest node the tool
+  // promises to run on should fail here, not on that node.
+  //
+  // No allowJs: every module of the shell and the domain is TypeScript but the
+  // launcher shell/kbdd.js, which must parse on a node that strips no types
+  // (ADR-0015).
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["**/*.ts", "../core/**/*.ts"]
+}

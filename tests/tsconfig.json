@@ -1,0 +1,13 @@
+{
+  // The unit tests' TypeScript: node, because they run in it, and the DOM and
+  // JSX, because they import the page's own modules to ask them without a
+  // browser. The rings keep their narrower checks; this one only adds what a
+  // test may touch, the way shell/ and templates/ do.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "jsx": "react-jsx",
+    "types": ["node"]
+  },
+  "include": ["**/*.ts"]
+}

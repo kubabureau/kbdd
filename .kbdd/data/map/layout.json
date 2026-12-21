@@ -1,0 +1,41 @@
+{
+  "_comment": "Node positions of the kb.html map. Machine-owned: drag the nodes on the map, do not hand-edit.",
+  "nodes": {
+    "CLAUDE": [
+      -412,
+      -1347
+    ],
+    "README.md": [
+      270,
+      338
+    ],
+    "architecture": [
+      -4,
+      -541
+    ],
+    "conventions": [
+      -226,
+      -1131
+    ],
+    "decisions": [
+      -522,
+      -1461
+    ],
+    "design-language": [
+      -341,
+      -778
+    ],
+    "diagrams-as-data": [
+      -358,
+      -1040
+    ],
+    "entities-and-views": [
+      -242,
+      -994
+    ],
+    "working-with-mcp": [
+      298,
+      18
+    ]
+  }
+}

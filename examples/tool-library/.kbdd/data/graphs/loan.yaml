@@ -1,0 +1,65 @@
+# The life of a loan, from the booking to the shelf.
+#
+# A diagram is data: this file is the source, and `kbdd build` draws it into
+# the note named by `target_note`. A node with `note:` opens that note on the
+# map; the path runs from the root of the base.
+
+id: loan
+title: The life of a loan
+target_note: policies/borrowing.md
+direction: TD
+
+layers:
+  - id: member
+    label: The member
+    color: '3'
+  - id: desk
+    label: The front desk
+    color: '2'
+  - id: bench
+    label: The repair bench
+    color: '4'
+
+nodes:
+  - id: book
+    label: Book online
+    layer: member
+    note: decisions/D-005-online-booking.md
+  - id: briefing
+    label: Safety briefing, first power tool only
+    layer: desk
+    note: decisions/D-006-power-tools-need-a-safety-briefing.md
+  - id: pickup
+    label: Pick up
+    layer: desk
+    note: policies/borrowing.md
+  - id: use
+    label: Use for seven days
+    layer: member
+    note: decisions/D-003-a-loan-lasts-seven-days.md
+  - id: late
+    label: Reminder and phone call
+    layer: desk
+    note: policies/late-returns.md
+  - id: return
+    label: Return and check
+    layer: desk
+    note: policies/damage-and-repair.md
+  - id: repair
+    label: Repair
+    layer: bench
+  - id: shelf
+    label: Back on the shelf
+    layer: desk
+
+edges:
+  - {from: book, to: pickup}
+  - {from: book, to: briefing, label: power tool}
+  - {from: briefing, to: pickup}
+  - {from: pickup, to: use}
+  - {from: use, to: return}
+  - {from: use, to: late, label: day 8}
+  - {from: late, to: return}
+  - {from: return, to: shelf, label: no damage}
+  - {from: return, to: repair, label: damaged}
+  - {from: repair, to: shelf}

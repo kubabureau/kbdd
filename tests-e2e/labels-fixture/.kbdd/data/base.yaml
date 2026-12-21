@@ -1,0 +1,18 @@
+# A frozen map for measuring how labels crowd (tests-e2e/labels.spec.ts).
+# Its 61 notes keep the types, links and positions of a map that was looked
+# at and accepted; the titles and names are neutral words of the same
+# lengths, and the prose is replaced by each note's links. Label placement
+# reads nothing else, so the map stays the same while any real base grows.
+# Not edited by hand: an edit changes what the test measures.
+name: labels-fixture
+types:
+  - {id: map, label: Maps}
+  - {id: adr, label: Decisions}
+  - {id: meta, label: Meta}
+  - {id: draft, label: Drafts}
+  - {id: index, label: Indexes}
+default: index
+knowledge:
+  - kb
+  - CLAUDE.md
+  - README.md

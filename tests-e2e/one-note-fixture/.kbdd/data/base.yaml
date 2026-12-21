@@ -1,0 +1,16 @@
+# A base of one note, for the suites that need a base and nothing in it.
+#
+# Its one note carries a diagram, so it has exactly one artefact: «artefacts»
+# cannot be read as «always none» by a suite that counts them. The diagram is
+# in `graphs/`, and the build writes it into the note.
+
+name: one-note-fixture
+
+types:
+  - id: index
+    label: Index
+
+default: index
+
+knowledge:
+  - notes

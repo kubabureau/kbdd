@@ -1,0 +1,29 @@
+#!/bin/sh
+# After a merge or a pull, the working tree's dependencies are made to match
+# its lock again.
+#
+# If `kbdd` was installed with `npm link`, this working copy is the command on
+# this machine — a symlink, not an install — so node_modules here are what
+# every project's `kbdd` loads. A
+# merge that changes the lock leaves them as they were: a type package the
+# lock names and the folder lacks turns the typecheck red, and a dependency
+# the code has started to call breaks the command everywhere the same way.
+#
+# The command's own file is a different matter and is only said, not done.
+# `npm link` rewrites a link in the machine's node install, outside this
+# repository, and a hook that did that on a pull would be changing the machine
+# behind the person's back. The link names the bin file, so renaming that file
+# breaks `kbdd` until the link is made again.
+set -e
+
+changed() { ! git diff --quiet ORIG_HEAD HEAD -- "$1"; }
+
+if changed package-lock.json; then
+  echo "post-merge: the lock changed, so npm ci"
+  npm ci
+fi
+
+bin() { git show "$1:package.json" | node -e 'let s="";process.stdin.on("data",(c)=>s+=c).on("end",()=>console.log(JSON.stringify(JSON.parse(s).bin??null)))'; }
+if changed package.json && [ "$(bin ORIG_HEAD)" != "$(bin HEAD)" ]; then
+  echo "post-merge: the bin in package.json changed — run npm link here, or kbdd stops working"
+fi

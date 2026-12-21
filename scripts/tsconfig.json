@@ -1,0 +1,10 @@
+{
+  // The repository's own scripts: node, and nothing of the page. They put the
+  // tool together rather than run as part of it, so they are on no ring and
+  // not on the module map.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["**/*.ts"]
+}

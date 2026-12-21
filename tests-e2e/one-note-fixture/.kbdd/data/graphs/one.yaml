@@ -1,0 +1,6 @@
+# The one diagram of the base: what makes the note a built artefact.
+id: one
+title: One
+target_note: notes/README.md
+nodes:
+  - {id: note, label: Note}

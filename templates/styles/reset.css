@@ -1,0 +1,26 @@
+/* Reset and document body. No values here — only references to tokens. */
+*{box-sizing:border-box}
+html,body{height:100%}
+/* No `overflow:hidden` in the rule below, although the map wants no scroll:
+   there the canvas is the window, and a page scrolling under it would be a
+   second pan. On the body the property propagates to the viewport, so one line
+   written for one page would take the scroll away from every page the tool
+   makes, and the connection screen would end at the bottom edge. What holds
+   the map still is that every part of it is `position:fixed`, and
+   `graph.spec.ts` says so where it is true. */
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:var(--text-base)/var(--leading-ui) var(--font-ui);
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+/* A floor, not a style: a link no layer writes a rule for is drawn in the
+   palette rather than in the browser's blue, which in the dark theme all but
+   vanishes. The base names on the connection screen are such links. */
+a{color:var(--accent);text-underline-offset:.18em}
+/* The same floor for code: the browser's monospace is Courier on a Mac, a
+   typewriter beside the ui face, and the paths on the connection screen are
+   set in it. */
+code,pre,kbd,samp{font-family:var(--font-mono)}

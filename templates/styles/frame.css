@@ -1,0 +1,195 @@
+/* The page's frame: top bar, canvas, reader panel. */
+/* ---------- top bar ---------- */
+#bar{
+  position:fixed; inset:0 0 auto 0; z-index:20; display:flex; gap:12px; align-items:center;
+  padding:10px 14px; background:color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+}
+#brand{font-weight:650; letter-spacing:-.01em; white-space:nowrap}
+#brand small{display:block;font-weight:400;font-size:11px;color:var(--muted);letter-spacing:0}
+#q{
+  flex:1; min-width:120px; max-width:460px; padding:7px 12px; border-radius:var(--r-md);
+  border:1px solid var(--line); background:var(--panel); color:var(--ink); outline:none;
+}
+#q:focus{border-color:var(--accent)}
+/* Places the page's React root fills: an input and a button cannot hold a
+   portal, so each stands in a wrapper that takes no box of its own. */
+#search,#theme{display:contents}
+#chips{display:flex;gap:6px;flex-wrap:wrap}
+
+/* The way onward, next to the name of where you are. Quiet: it is a way out of
+   this screen, not a thing to do on it. */
+#nav{display:flex;gap:12px;align-items:center}
+#nav a{font-size:var(--text-ui);color:var(--muted);text-decoration:none;white-space:nowrap}
+#nav a:hover{color:var(--ink)}
+
+#tools{margin-left:auto;display:flex;gap:6px;align-items:center}
+#plane-tools{display:contents}
+/* Left of the search, beside the ways out: a way to another plane of the same
+   base, and it is used while a note is read — the surroundings are read with
+   the reader open. */
+#planes{display:flex;gap:4px;align-items:center}
+#planes:empty{display:none}
+/* The plane's slot and the React root sit out of the flow like everything else
+   on the page: one static child of the body gives the map a scroll under a canvas
+   the same gesture pans. The slot takes the stage's layer, so wrapping the stage
+   changes no stacking.
+ *
+ * Absolute, not fixed. A full-screen fixed box around the fixed stage makes a
+ * drag about three times slower on a base of 1300 notes, with nothing else
+ * changed; absolute, or fixed with no size, costs nothing. The page does not
+ * scroll, so the two place it alike. */
+#plane{position:absolute;inset:0;z-index:1}
+#root{position:fixed}
+
+#count{font-size:var(--text-ui);color:var(--muted);white-space:nowrap}
+
+/* ---------- the corner ---------- */
+/* The page's corner: a plane keeps a picture of itself here. Under the
+   reader rather than over it, and pushed aside when the panel opens: a corner
+   that spends half its life behind a panel answers nothing. Below the panel in
+   the markup so the panel's own state can move it, with no second record of
+   whether the reader is open. No size and no paint of its own: on a screen
+   where the map hides its picture there is nothing left to see. */
+#corner{position:fixed;right:14px;bottom:12px;z-index:15;
+  transition:transform var(--motion-base) var(--ease)}
+/* The reader's own variables, read here, rather than its width written here a
+   second time. A second copy goes out of step when the reader changes width,
+   and the corner then stands under the reader or apart from it; the reader
+   could not take another place with each place written twice. */
+#reader.open ~ #corner{transform:translateX(calc(-1 * (var(--reader-w) + var(--reader-right))))}
+
+/* ---------- minimap ---------- */
+/* The map's picture in the page's corner: its look is the map's, its place the
+   page's. */
+#mini{display:block;touch-action:none;-webkit-touch-callout:none;
+  width:190px;height:130px;
+  background:color-mix(in srgb, var(--panel) 92%, transparent);
+  border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow);
+  cursor:crosshair}
+
+/* Centred, the panel leaves a gap on the right, and the minimap stays in its
+   corner when it fits there — which is where it belongs and where the eye goes
+   looking for it.
+ *
+ * «Fits» is one number: the minimap is 190px wide and sits 14px in, so it needs
+ * 204px. Centred, the gap is `(100vw - min(820px, 78vw)) / 2`, and that reaches
+ * 204px at 1228px of window. Written as a media query because the choice is
+ * discrete: there is no half-measure between the two, since a minimap nudged
+ * partly out from under the panel is still under it. Below that width it goes
+ * left of the panel, exactly as it does at the edge. */
+@media (min-width:1228px){
+  body.place-centre #reader.open ~ #corner{transform:none}
+}
+/* The attribute alone does nothing here: `display:block` above is an author
+   rule and outranks the user agent's `[hidden]{display:none}`. */
+#mini[hidden]{display:none}
+#miniframe{fill:var(--accent);fill-opacity:.10;stroke:var(--accent);stroke-width:1}
+
+/* ---------- menu ---------- */
+/* Above the reader: it is opened over whatever is on screen and closed by the
+   next press anywhere. */
+#menu{
+  position:fixed;z-index:40;min-width:190px;padding:4px;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);
+  box-shadow:var(--shadow);display:flex;flex-direction:column;
+}
+.mitem{
+  padding:7px 10px;border:0;border-radius:var(--r-md);background:transparent;
+  color:var(--ink);font-size:var(--text-ui);text-align:left;white-space:nowrap;
+}
+.mitem:hover{background:var(--accent-soft)}
+/* `hidden` is the whole of how the menu is put away, and the rule above gives it
+   a display by id — which beats the attribute's own. Without this the closed
+   menu stays on the map as an empty bordered strip. */
+#menu[hidden]{display:none}
+
+/* Text is selected in the reader and nowhere else. Everything around it is
+   controls — the bar, the strip under the map, the menu, the corner — and a
+   finger dragging across one would highlight its words instead of moving the
+   map. The hint under the map most of all: it is the only prose out here,
+   which is exactly why it reads as a legend and gets pressed.
+   The map itself says the same in graph.css, beside the touch-action it goes
+   with. */
+#bar,#foot,#menu,#mini{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+
+/* ---------- reader ---------- */
+/* The one place with text in it rather than controls made of words: a note is
+   read, quoted and copied, so here selecting is given back — the path above it
+   included, which is the line one actually copies. */
+/* Where the reader stands: at the edge or in the middle, set as a class on the
+   body so the minimap — its sibling — can read the same two numbers. */
+:root{--reader-w:min(680px,52vw);--reader-right:0px;--reader-measure:var(--measure)}
+/* Wider in the middle, and the line with it. At the edge the panel is narrow and
+   66ch is the shape of the panel; centred, the panel grows and the same cap
+   would leave a hand's width of blank paper to the right of every paragraph —
+   the mode would buy room and then refuse to use it.
+
+   Uncapped rather than raised to a bigger number: any number is one more thing
+   to keep in step with `--reader-w`, and what is wanted is «the width it was
+   given». The padding is the margin. */
+body.place-centre{--reader-w:min(820px,78vw);--reader-right:calc((100vw - var(--reader-w)) / 2);
+                  --reader-measure:none}
+
+/* The reader stands under the bar, not over it. Over it, the panel covers the
+   right end of the bar, and the theme and the language cannot be clicked
+   while a note is read; on a phone, where the panel takes the whole width, the
+   whole bar goes. Raising the bar over the panel instead would hide the
+   panel's own tabs behind it. The bar's height is measured (chrome.tsx),
+   because it wraps on a narrow screen and a base names itself at any length. */
+#reader{
+  user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;
+  position:fixed;top:var(--bar-bottom,0px);right:var(--reader-right);bottom:0;width:var(--reader-w);z-index:30;
+  background:var(--panel);border-left:1px solid var(--line);box-shadow:var(--shadow);
+    display:flex;flex-direction:column;
+  /* Out by its own width *and* by the gap it was given. Its own width is the
+     whole distance only while it stands at the right edge; moved inward, that
+     gap stays uncovered and half the panel sits on the screen. */
+  transform:translateX(calc(101% + var(--reader-right)));
+  transition:transform var(--motion-base) var(--ease);
+}
+#reader.open{transform:none}
+/* The room a plane has beside the reader. Open at the edge, the
+   reader takes its width and its gap; in the middle it covers whatever stands
+   behind it anyway, and on a phone it takes most of the screen — there a plane
+   keeps its whole width and is read around the panel. A variable rather than a
+   question to the host: it changes with the panel, and an answer asked for in
+   script would trail it by a frame. The map does not read it: it lives under
+   the reader. */
+body{--plane-free-right:0px}
+body:has(#reader.open):not(.place-centre){--plane-free-right:calc(var(--reader-w) + var(--reader-right))}
+@media (max-width:700px){ body:has(#reader.open){--plane-free-right:0px} }
+#tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);padding:6px 6px 0}
+
+#rhead{display:flex;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)}
+#rpath{flex:1;font-size:var(--text-sm);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#body{flex:1;overflow:auto;padding:26px 30px 72px;scroll-behavior:smooth}
+#body > *{max-width:var(--reader-measure)}
+#body > .diagram,#body > table,#body > pre{max-width:none}
+#edit{
+  flex:1;display:none;width:100%;padding:20px 24px;border:0;outline:none;resize:none;
+  background:var(--panel);color:var(--ink);
+  /* The same factor as the prose: a note read large and then edited at 13.5px
+     is written at the size one needed least. */
+  font:calc(13.5px * var(--reader-scale))/1.65 var(--font-mono);
+}
+body.editing #body{display:none}
+body.editing #edit{display:block}
+/* The page speaks in this corner, not inside #reader: the panel is translated
+   off-screen until it is opened, so a message written there while the reader
+   is closed would sit where nobody can read it — say, at x=1288 of a 1280-wide
+   window.
+
+   Stacked rather than positioned apart, so the status never has to know how
+   tall the hint is. */
+#foot{
+  /* Under the reader, not over it. Above the stage so it reads on the map;
+     below the panel because at 720px and below the reader is full width, and a fixed
+     strip over it would print the status and the hint straight onto the note's
+     prose with nothing behind them. */
+  position:fixed;left:14px;bottom:12px;z-index:10;
+  display:flex;flex-direction:column;gap:6px;
+  max-width:min(420px,46vw);pointer-events:none;
+}
+#status{font-size:var(--text-sm);color:var(--ink)}
+#hint{font-size:var(--text-sm);color:var(--muted)}

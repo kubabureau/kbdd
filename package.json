@@ -1,0 +1,65 @@
+{
+  "name": "@kubabureau/kbdd",
+  "version": "0.8.0",
+  "description": "Keep the notes and their diagrams in step with one source of truth.",
+  "keywords": [
+    "knowledge-base",
+    "markdown",
+    "notes",
+    "diagrams",
+    "mermaid",
+    "yaml",
+    "mcp",
+    "cli"
+  ],
+  "author": "Boho Kuba",
+  "homepage": "https://github.com/kubabureau/kbdd#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kubabureau/kbdd.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kubabureau/kbdd/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "kbdd": "shell/kbdd.js"
+  },
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
+    "build": "node shell/cli.ts build",
+    "check": "node shell/cli.ts check",
+    "dist": "node scripts/dist.ts",
+    "serve": "node shell/cli.ts serve",
+    "lint": "eslint .",
+    "typecheck": "tsc -p . && tsc -p shell && tsc -p templates && tsc -p tests && tsc -p tests-e2e && tsc -p scripts",
+    "test:unit": "KBDD_HOME=tests-e2e/machine node tests/all.ts",
+    "test:e2e": "KBDD_HOME=tests-e2e/machine KBDD_TEST_HOOKS=1 npm run fixtures && KBDD_HOME=tests-e2e/machine KBDD_TEST_HOOKS=1 playwright test",
+    "test": "npm run typecheck && npm run test:unit && npm run test:e2e",
+    "fixtures": "node tests-e2e/make-machine.ts && node shell/cli.ts build tests-e2e/atlas-fixture && node shell/cli.ts spa tests-e2e/atlas-fixture && node shell/cli.ts build tests-e2e/atlas-neighbour && node shell/cli.ts spa tests-e2e/atlas-neighbour && node shell/cli.ts build tests-e2e/one-note-fixture && node shell/cli.ts spa tests-e2e/one-note-fixture && node shell/cli.ts spa tests-e2e/labels-fixture && node shell/cli.ts build && node shell/cli.ts spa",
+    "prepack": "node -e \"console.error('The repository is not the package: build it with scripts/dist.ts (npm run dist) and pack that folder (npm pack ./dist).'); process.exit(1)\""
+  },
+  "dependencies": {
+    "yaml": "^2.9.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.62.1",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.9.1",
+    "globals": "^17.12.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  // The code runs as written: node strips the types and esbuild bundles the
+  // page, so the compiler only checks and never emits (ADR-0015). Everything
+  // below follows from that.
+  "compilerOptions": {
+    "noEmit": true,
+    "strict": true,
+    // Only syntax that stripping can delete. An enum or a parameter property
+    // has runtime meaning, and node refuses it rather than guess.
+    "erasableSyntaxOnly": true,
+    // A type-only import written as a value import survives stripping and
+    // fails at load time naming an export that does not exist.
+    "verbatimModuleSyntax": true,
+    // Imports name the file node will open, `.ts` included.
+    "allowImportingTsExtensions": true,
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "target": "es2023",
+    // The domain runs in node and in the browser, so it gets neither: a rule
+    // that reaches for `document` or `process` fails here, not in whichever
+    // side happens not to have it.
+    "lib": ["es2023"],
+    "types": [],
+    "noUncheckedIndexedAccess": false,
+    "skipLibCheck": true
+  },
+  // The domain alone. Each outer ring has a config of its own that adds what
+  // the ring may touch: shell/tsconfig.json adds node, templates/tsconfig.json
+  // the DOM and JSX, and tests/ and tests-e2e/ both, because a test drives node
+  // and asks the page.
+  "include": ["core/**/*.ts"]
+}

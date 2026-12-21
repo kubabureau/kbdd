@@ -1,0 +1,69 @@
+# What the base knows about itself.
+#
+# The tool's corpus: decisions about kbdd itself and the rules for keeping
+# the base. There is one data layer here, the module map of the tool
+# itself, and a test checks it against the sources: an architecture diagram
+# that nobody checks lies.
+
+# The order of the types is the order of the chips on the map. A type may name
+# the colour its notes are drawn in: a preset '1'-'6' of the palette, which
+# follows the theme, or a hex; without one it is the page's grey.
+types:
+  - id: map
+    label: Maps
+    color: '6'
+  - id: adr
+    label: Decisions
+    color: '2'
+  - id: meta
+    label: Meta
+    color: '5'
+  - id: index
+    label: Indexes
+
+default: index
+
+# What a note must carry. One requirement, one entry; `when` says which notes
+# it is about, and `section`/`label` say what must be in them. Declared means
+# checked; not declared, the rule stays prose, and other projects owe it
+# nothing (ADR-0001). A section may carry an `id`, its machine
+# name: a client finds the section by it whatever language the headings are
+# in. The heading is what notes and links use (ADR-0010).
+required:
+  # A closed note names its closer, and the closer names it back. Two words
+  # for two different reasons to stop being alive: the decision is replaced by
+  # another decision, or the content has been worked through and there is no
+  # replacement.
+  #
+  # `backlink` here means the other hand: a requirement with it notifies
+  # rather than refuses, because the closing note is written by someone later.
+  - when: {status: [superseded, resolved]}
+    section: Closed by
+    id: closed-by
+    backlink: true
+
+  # An open ADR carries a list of what must be learned to close it, not a list
+  # of musings.
+  - when: {type: adr, status: [proposed]}
+    section: What to learn
+    id: what-to-learn
+
+# What the base calls itself. This is its identity: a neighbour points to it by
+# this name, not by the one it is connected under on someone's machine
+# (ADR-0007). It is also the name offered on connecting.
+name: kbdd
+
+# The paths the tool reads as notes, from the project root.
+#
+# The root of the corpus is the tool's project itself, and the knowledge in it
+# lies in `kb/`. What is connected is the project, not a folder of notes
+# (ADR-0001).
+knowledge:
+  - kb
+  - CLAUDE.md
+  - README.md
+
+# No neighbours are declared, and this is a decision, not an omission: the
+# tool's base stands alone, and a link with an undeclared base name goes red
+# in `check` as broken (ADR-0007). So a link into another base cannot get in
+# unnoticed.

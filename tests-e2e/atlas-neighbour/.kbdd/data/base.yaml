@@ -1,0 +1,38 @@
+# The second neighbour of the atlas fixture.
+#
+# The fixture needs two real neighbours for its map to be a real map. A base
+# from another repository does not serve: the path to it is not the same in
+# every clone (ADR-0006).
+#
+# This base is inside the repository, its links across the boundary are real,
+# and the map stays a map and not two circles. Its content is dull on purpose:
+# the tests check geometry, not prose.
+
+name: atlas-neighbour
+
+# Several types, not one: on the map a type is a group, and a group is a chip
+# in the filter bar. The bar is tested at the width of a phone, and there is
+# nothing to test there if any number of chips fits. The shape of the fixture
+# is part of the test.
+types:
+  - id: step
+    label: Шаги
+  - id: check
+    label: Проверки
+  - id: guide
+    label: Руководства
+  - id: index
+    label: Указатели
+
+default: index
+
+knowledge:
+  - notes
+
+# The word is local, and on purpose it is not the one this same folder stands
+# under in the fixture's registry: there it is `kbdd`, here it is `tool`. The
+# word in a link belongs to the base that writes it, a neighbour is recognised
+# by its root (ADR-0007), and two words that match are a coincidence, not a
+# rule. This pair of words holds that asymmetry.
+bases:
+  tool: kbdd

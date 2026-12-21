@@ -1,0 +1,79 @@
+/* The connection screen: the bases that are connected, and the folder walk that adds one. */
+#connection-screen{max-width:var(--measure);margin:0 auto;padding:76px 24px 60px;
+  display:flex;flex-direction:column;gap:34px}
+#connection-screen h2{font-size:var(--text-h2);margin:0 0 10px}
+#connection-screen .lede{color:var(--muted);font-size:var(--text-sm);margin:0 0 14px;max-width:60ch}
+#connection-screen ul{list-style:none;margin:0;padding:0}
+
+/* ---------- what is connected ---------- */
+.base{display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  padding:9px 2px;border-bottom:1px solid var(--line)}
+.base .name{font-weight:600}
+/* The name is the way into the base, and fourteen of them in a column are read
+   as a list, not as fourteen calls to act: ink, and the accent only under the
+   pointer or the keyboard. */
+a.name{color:var(--ink);text-decoration:none;border-radius:var(--r-sm)}
+a.name:hover{color:var(--accent);text-decoration:underline}
+a.name:focus-visible{outline:none;box-shadow:var(--ring)}
+.base .atlas,.base .ro{font-size:var(--text-ui);color:var(--muted)}
+.base code{flex:1;min-width:0;font-size:var(--text-sm);color:var(--muted);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.base .acts{display:flex;gap:6px}
+/* A base that is up on this machine and one that is only in the file are not the
+   same thing, and the difference has to be visible without reading. */
+.base.down .name{color:var(--muted)}
+
+/* ---------- the folder walk ---------- */
+#where{font-family:var(--font-mono);font-size:var(--text-sm);color:var(--muted);
+  padding:8px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#folders{max-height:44vh;overflow:auto;border:1px solid var(--line);border-radius:var(--r-md)}
+.folder{display:flex;gap:8px;align-items:center;padding:0 10px}
+.folder .walk{width:100%;text-align:left;padding:7px 0;border:0;background:transparent;
+  color:var(--ink);font-size:var(--text-ui)}
+.folder:hover{background:var(--accent-soft)}
+.folder .tag{font-size:var(--text-xs);color:var(--muted);white-space:nowrap}
+.folder.isbase .walk{font-weight:600}
+
+#act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-top:14px}
+#act label{font-size:var(--text-ui);color:var(--muted)}
+#name{padding:6px 10px;border-radius:var(--r-md);border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);outline:none;width:180px}
+#name:focus{border-color:var(--accent)}
+
+#say{font-size:var(--text-sm);color:var(--muted);min-height:1.4em}
+#say.bad{color:var(--bad)}
+
+/* ---------- what a base declares as its knowledge ---------- */
+/* Under the row it belongs to rather than beside it: the list is about one base,
+   and a panel that floats has to say which one every time it opens. */
+.base .knows.bad{color:var(--bad)}
+.knowledge{padding:12px 0 18px;border-bottom:1px solid var(--line)}
+.knowledge .lede{margin:0 0 10px}
+.knowledge .lede.bad{color:var(--bad)}
+.declared-row{display:flex;gap:10px;align-items:center;padding:3px 0}
+.declared-row code{flex:1;min-width:0;font-size:var(--text-sm);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wherein{font-family:var(--font-mono);font-size:var(--text-sm);color:var(--muted);
+  padding:8px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.insides{max-height:38vh;overflow:auto;border:1px solid var(--line);border-radius:var(--r-md)}
+.insides .folder{padding-right:8px}
+/* A note is a leaf: it cannot be walked into, so it does not look like it can. */
+.insides .folder .leaf{width:100%;padding:7px 0;font-size:var(--text-ui);color:var(--muted)}
+.insides .tag.on{color:var(--accent)}
+
+/* Under a finger, one scroller, and it is the page.
+ *
+ * Both ceilings above are written in `vh`, and on a mouse that is what makes a
+ * walk readable: the list is redrawn whole at every step, and a frame that
+ * stays put is a frame you can step through. On a phone the same ceiling hands
+ * half the screen to something that is not the page and puts it between the top
+ * and the buttons below — a finger landing in it moves the list. The walk loses
+ * its steady frame here and the page grows and shrinks at every step, which is
+ * what this costs.
+ *
+ * The ceiling only. `overflow:auto` stays: with nothing capping the height it
+ * has nothing to scroll vertically, and it is still what catches a folder named
+ * wider than the box instead of spilling it past the border. */
+@media (pointer:coarse){
+  #folders,.insides{max-height:none}
+}

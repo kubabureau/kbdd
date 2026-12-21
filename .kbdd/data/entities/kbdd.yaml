@@ -1,0 +1,521 @@
+# The tool's modules and their imports.
+#
+# The file is derived in meaning but not in method: it is written by hand and
+# checked by a test. `architecture.test.ts` reads the real imports from the
+# sources and fails if the module map has diverged from them: not one module too many,
+# not one edge forgotten. An architecture diagram that nothing checks against the
+# code lies within a month; this one is checked by the test run.
+
+schema: kbdd
+
+entities:
+  - {id: core-base, type: module, label: core/base.ts, ring: domain, role: "what a project says about itself: its name, the paths that hold knowledge, the note types, the neighbouring bases"}
+  - {id: core-block, type: module, label: core/block.ts, ring: domain, role: "the generated block inside a note: written between two markers, rewritten in place, and found by the page by the same markers"}
+  - {id: core-declaration, type: module, label: core/declaration.ts, ring: domain, role: "a base's declaration edited as text: a line into or out of bases: and knowledge:, comments kept; the file a new base starts with"}
+  - {id: core-atlas, type: module, label: core/atlas.ts, ring: domain, role: "what a collapsed base is, for the build and the page alike: its type, its radius on the map and its body in the reader"}
+  - {id: core-compose, type: module, label: core/compose.ts, ring: domain, role: "several bases on one map: collapsed neighbours and boundary notes"}
+  - {id: core-entities, type: module, label: core/entities.ts, ring: domain, role: "the domain schema, the entities themselves and the projection of an entity view into a graph"}
+  - {id: core-graph, type: module, label: core/graph.ts, ring: domain, role: "the hand-written graph and its validation"}
+  - {id: core-links, type: module, label: core/links.ts, ring: domain, role: "what counts as a link between notes"}
+  - {id: core-markdown, type: module, label: core/markdown.ts, ring: domain, role: "the reader's markdown parser: a note's text in, its HTML out; what it does not know about the base comes in as an argument"}
+  - {id: core-measures, type: module, label: core/measures.ts, ring: domain, role: "readings about the neighbouring bases: computed afresh, not accumulated"}
+  - {id: core-mermaid, type: module, label: core/mermaid.ts, ring: domain, role: "a graph into a mermaid block for a note"}
+  - {id: core-names, type: module, label: core/names.ts, ring: domain, role: "the name a folder offers for a base: one rule for the server and the connection screen"}
+  - {id: core-connection-screen, type: module, label: core/connection-screen.ts, ring: domain, role: "the contract between the server and the connection screen: what is asked and what is answered"}
+  - {id: core-payload, type: module, label: core/payload.ts, ring: domain, role: "the shape of the payload the build hands the page, and its version; internal, not a contract with clients (ADR-0021)"}
+  - {id: core-refusal, type: module, label: core/refusal.ts, ring: domain, role: "a refusal said to a person: a code, its parameters and the English sentence; the page says the code in its own words"}
+  - {id: core-palette, type: module, label: core/palette.ts, ring: domain, role: "the colours a base may name — a preset of the palette or a hex — and how a page paints one; no YAML, so a plane can carry it"}
+  - {id: core-plane, type: module, label: core/plane.ts, ring: domain, role: "the page's filter and the rule for whether a note matches it — one for all planes"}
+  - {id: core-planes-map, type: module, label: core/planes/map.ts, ring: domain, role: "the map's projection: a graph from the notes, layout by algorithm, the layout file, the visible nodes"}
+  - {id: core-planes-surroundings, type: module, label: core/planes/surroundings.ts, ring: domain, role: "a note's surroundings: who links to it and whom it links to, by type, with a filter; where to start without a note"}
+  - {id: core-required, type: module, label: core/required.ts, ring: domain, role: "what a note must carry: presence is checked, not value"}
+  - {id: core-words-en, type: module, label: core/words/en.ts, ring: domain, role: "the interface's English words and the source of the keys"}
+  - {id: core-words-ru, type: module, label: core/words/ru.ts, ring: domain, role: "the interface's Russian words, checked against the English keys by the compiler"}
+  - {id: core-words-index, type: module, label: core/words/index.ts, ring: domain, role: "the languages of the interface: sayer, which turns a key into a word; wordsFor, the one rule for which dictionary serves a base language; startingLang, the one rule for the language a page opens in; createLang, the one store a page switches"}
+  - {id: core-spa, type: module, label: core/spa.ts, ring: domain, role: "notes and layout into the page's payload"}
+  - {id: core-language, type: module, label: core/language.ts, ring: domain, role: "what a base language is (a canonical BCP 47 tag), and which one a base's notes are written in, told by the share of Cyrillic letters in their prose, against the declared one"}
+  - {id: core-text, type: module, label: core/text.ts, ring: domain, role: "a note's text read into its parts: the front matter, the prose with code and comments cut out, and its sections"}
+  - {id: core-tokens, type: module, label: core/tokens.ts, ring: domain, role: "the design tokens read from tokens.css, and their audit: a token only the dark theme declares, a token in no group"}
+  - {id: shell-built, type: module, label: shell/built.ts, ring: application, role: "what a base must be, as data: build and check without printing"}
+  - {id: shell-assemble, type: module, label: shell/assemble.ts, ring: infrastructure, role: "substitution into templates: styles as a list, scripts as the package carries them or built from source"}
+  # esbuild is a development dependency (ADR-0016): the installed package
+  # carries the pages' scripts built and never loads this module's bundler.
+  - {id: shell-bundler, type: module, label: shell/bundler.ts, ring: infrastructure, role: "a page's script built from its sources by esbuild: in a working copy and at release"}
+  - {id: shell-cli, type: module, label: shell/cli.ts, ring: adapters, role: "commands: arguments, printing and the exit code; takes its rules from the rest"}
+  # Plain JavaScript, so it parses on a node too old to strip types and says so.
+  - {id: shell-kbdd, type: module, label: shell/kbdd.js, ring: adapters, role: "the command's entry: the node version checked before any TypeScript loads"}
+  # Connecting is one act, however it is asked for: the rule lives here, and
+  # the three shells call it.
+  - {id: shell-connections, type: module, label: shell/connections.ts, ring: application, role: "what is connected on this machine and what that changes: list, connect, create, disconnect — as data"}
+  # A project's config is not the machine's list: different files, different
+  # owners, different rules of reading. Hence a neighbour of `connections`, not
+  # a half of it.
+  - {id: shell-notes, type: module, label: shell/notes.ts, ring: application, role: "writing a note: what a write must meet before the file changes, and the whole act for a caller that writes and rebuilds"}
+  - {id: shell-knowledge, type: module, label: shell/knowledge.ts, ring: application, role: "what a base reads as knowledge and what that changes: editing the project's config as text"}
+  - {id: shell-mcp, type: module, label: shell/mcp.ts, ring: adapters, role: "the base for an agent: evidence, refusals before the write and a rebuild after"}
+  - {id: shell-paths, type: module, label: shell/paths.ts, ring: infrastructure, role: "the tool's place inside a project: where the data, the layout and the built files lie"}
+  - {id: shell-serve, type: module, label: shell/serve.ts, ring: adapters, role: "bases over http: a page on every request, a stream of changes, writing"}
+  - {id: shell-serve-held, type: module, label: shell/serve/held.ts, ring: adapters, role: "the bases a server holds: which the registry names, which are up, where a name a base writes answers"}
+  - {id: shell-serve-watch, type: module, label: shell/serve/watch.ts, ring: adapters, role: "the server's ears: the disk under every base that is up, the pages told when what they show changed, the marks of its own writes"}
+  - {id: shell-registry, type: module, label: shell/registry.ts, ring: application, role: "which base was meant: a path or the name it is connected under; and whether this machine writes into it"}
+  - {id: shell-rpc, type: module, label: shell/rpc.ts, ring: infrastructure, role: "JSON-RPC 2.0 over a pipe: framing and the answer, without a single piece of knowledge about bases"}
+  - {id: shell-read-base, type: module, label: shell/read-base.ts, ring: application, role: "a base read from the disk into what the core asks for, and its links asked of the disk"}
+  - {id: shell-atomic, type: module, label: shell/atomic.ts, ring: infrastructure, role: "a file replaced whole or not at all: written beside itself and renamed into place"}
+  - {id: shell-walk, type: module, label: shell/walk.ts, ring: infrastructure, role: "what lies on disk, declared or not: inside a project, and the folders under a ceiling the connection screen walks; the only walk that goes past the declaration; whether a path a client named leads out of the base on disk; and the declaration, read only if it stays inside"}
+  - {id: templates-js-boot, type: module, label: templates/js/boot.ts, ring: adapters, role: "the page's entry point: host and stores, the language said in <html lang> and kept on a switch, the React root with the plane and its harness, the keyboard, the address"}
+  - {id: templates-js-dive, type: module, label: templates/js/dive.ts, ring: adapters, role: "dive into a base from the atlas: a service of the page, without host — the caller finds the note"}
+  - {id: templates-js-server, type: module, label: templates/js/server.ts, ring: adapters, role: "what the page asks of the server it is served by: a write, an export, a folder shown; and whether there is a server at all"}
+  - {id: templates-js-connection-screen, type: module, label: templates/js/connection-screen.ts, ring: adapters, role: "the connection screen's entry point: client, stores, root"}
+  - {id: templates-connection-screen-client, type: module, label: templates/connection-screen/client.ts, ring: adapters, role: "what the connection screen asks the server and what the server answers; the page changes what the server holds through it too"}
+  - {id: templates-connection-screen-status-line, type: module, label: templates/connection-screen/status-line.ts, ring: adapters, role: "the connection screen's status line: a phrase and a “bad” flag"}
+  - {id: templates-connection-screen-names, type: module, label: templates/connection-screen/names.ts, ring: adapters, role: "a path as a person writes it, and the name the folder would suggest"}
+  - {id: templates-connection-screen-roster, type: module, label: templates/connection-screen/roster.ts, ring: adapters, role: "what is connected on this machine, and the actions on the list"}
+  - {id: templates-connection-screen-knowledge, type: module, label: templates/connection-screen/knowledge.ts, ring: adapters, role: "a base's expanded knowledge panel and the walk inside the project; closes when the base has left the list"}
+  - {id: templates-connection-screen-folders, type: module, label: templates/connection-screen/folders.ts, ring: adapters, role: "the walk over the disk, the name in the field, connect and create"}
+  - {id: templates-connection-screen-bases-view, type: module, label: templates/connection-screen/bases-view.tsx, ring: adapters, role: "the “Bases” part: rows of bases and the knowledge panel; portable — knows nothing of the screen's markup"}
+  - {id: templates-connection-screen-add-view, type: module, label: templates/connection-screen/add-view.tsx, ring: adapters, role: "the “Add” part: the walk over the disk and the name field; portable — knows nothing of the screen's markup"}
+  - {id: templates-connection-screen-screen, type: module, label: templates/connection-screen/screen.tsx, ring: adapters, role: "the connection screen: headings, the line about the registry, the status line, the bar; the parts sit behind error boundaries"}
+  - {id: templates-js-markdown, type: module, label: templates/js/markdown.ts, ring: adapters, role: "the page's answers to the parser: which notes exist, which diagrams, where the neighbours are"}
+  - {id: templates-js-payload, type: module, label: templates/js/payload.ts, ring: adapters, role: "parsing the payload embedded in the page"}
+  - {id: templates-js-prefs, type: module, label: templates/js/prefs.ts, ring: adapters, role: "what a person chose for themselves in this browser: reading and writing that are allowed to forget"}
+  - {id: templates-js-theme, type: module, label: templates/js/theme.ts, ring: adapters, role: "the theme: the person's choice over the system's"}
+  - {id: templates-page-host, type: module, label: templates/page/host.ts, ring: adapters, role: "the page's seam: notes, the filter, the language and events between the reader, the header bar and the plane"}
+  - {id: templates-page-page, type: module, label: templates/page/page.ts, ring: adapters, role: "this page's host, started in the interface language the person kept, one for all of its modules; the plane does not import it"}
+  - {id: templates-page-bar, type: module, label: templates/page/bar.tsx, ring: adapters, role: "the page's bar: the counter, the ways out, the query, the chips, the language switch, the theme — the host's filter, not the map's"}
+  - {id: templates-page-keys, type: module, label: templates/page/keys.ts, ring: adapters, role: "the page's keyboard: one Esc chain — menu, plane, reader; select all; search on “/”"}
+  - {id: templates-page-plane, type: module, label: templates/page/plane.ts, ring: adapters, role: "the plane's contract: projection and mounting; what a plane answers the page"}
+  - {id: templates-page-planes, type: module, label: templates/page/planes.ts, ring: adapters, role: "the planes the page knows: the only place where it imports a plane"}
+  - {id: templates-page-address, type: module, label: templates/page/address.ts, ring: adapters, role: "the page's address: which note and which plane — in the address bar and in the history entry; this module alone writes it"}
+  - {id: templates-page-frame, type: module, label: templates/page/frame.ts, ring: adapters, role: "a markup frame by id; if it is missing — a refusal with a name, not a null inside React"}
+  - {id: templates-page-lend, type: module, label: templates/page/lend.ts, ring: adapters, role: "the plane's share of window.__kbdd: lend it while the plane stands, take it back when it is removed; the page's own field is not given away"}
+  - {id: templates-page-reader, type: module, label: templates/page/reader.ts, ring: adapters, role: "the reader's state: tabs, whether it is open, whether it is being edited — and what it does; effects come from outside"}
+  - {id: templates-page-status, type: module, label: templates/page/status.ts, ring: adapters, role: "the page's status line as a store: host writes, the bottom line reads"}
+  - {id: templates-page-reader-view, type: module, label: templates/page/reader-view.tsx, ring: adapters, role: "the reader drawn: tabs, header bar, note, source; the only place where the page sets the frame's classes itself"}
+  - {id: templates-page-note, type: module, label: templates/page/note.tsx, ring: adapters, role: "the note's body: the HTML of the markdown parse, one link handler, diagrams into marks"}
+  - {id: templates-page-textsize, type: module, label: templates/page/textsize.ts, ring: adapters, role: "how large the note's text is: a step of the scale and the memory of it"}
+  - {id: templates-page-place, type: module, label: templates/page/place.ts, ring: adapters, role: "where the reader's window stands: at the edge or in the middle, and the memory of the choice"}
+  - {id: templates-page-diagram, type: module, label: templates/page/diagram.tsx, ring: adapters, role: "a diagram inside a note: the same graph as on the map, drawn in SVG"}
+  - {id: templates-page-menu, type: module, label: templates/page/menu.ts, ring: adapters, role: "the right-click menu as a store: a service of the page for the map and the bar"}
+  - {id: templates-page-menu-view, type: module, label: templates/page/menu-view.tsx, ring: adapters, role: "the menu drawn: its own #menu, placed in the window"}
+  - {id: templates-page-chrome, type: module, label: templates/page/chrome.tsx, ring: adapters, role: "everything around the plane: regions with error boundaries, portals into the frames of base.html"}
+  - {id: templates-page-words, type: module, label: templates/page/words.tsx, ring: adapters, role: "the React side of the interface language: the hook a part draws again with on a switch, and the switch the page's bar and the connection screen share"}
+  - {id: templates-page-region, type: module, label: templates/page/region.tsx, ring: adapters, role: "a part of the page behind its own error boundary: a fallen one speaks about itself and tries again"}
+  - {id: templates-page-root, type: module, label: templates/page/root.tsx, ring: adapters, role: "the page's React root: holds the models and the life of the planes, draws the switcher"}
+  - {id: templates-planes-map-mount, type: module, label: templates/planes/map/mount.ts, ring: adapters, plane: map, role: "the map as a plane: creates the instance and removes it; the only file through which the page reaches it"}
+  - {id: templates-planes-surroundings-mount, type: module, label: templates/planes/surroundings/mount.tsx, ring: adapters, plane: surroundings, role: "the surroundings as a plane: its own React root in its own box; the only file through which the page reaches it"}
+  - {id: templates-planes-surroundings-view, type: module, label: templates/planes/surroundings/view.tsx, ring: adapters, plane: surroundings, role: "the surroundings drawn: three columns or “where to start”"}
+  - {id: templates-page-guards, type: module, label: templates/page/guards.ts, ring: adapters, role: "the page's rules over key presses and selection: menu, fields, reader — not the planes"}
+  - {id: templates-planes-map-state, type: module, label: templates/planes/map/state.ts, ring: adapters, plane: map, role: "the state of a map instance: graph, camera, selection, its own elements; data only"}
+  - {id: templates-planes-map-minimap, type: module, label: templates/planes/map/minimap.ts, ring: adapters, plane: map, role: "the minimap in the corner: where you are on the map and where to jump"}
+  - {id: templates-planes-map-render, type: module, label: templates/planes/map/render.ts, ring: adapters, plane: map, role: "drawing the map: nodes, edges, base areas, highlighting the selection's edges"}
+  - {id: templates-planes-map-labels, type: module, label: templates/planes/map/labels.ts, ring: adapters, plane: map, role: "placing node labels in eight positions"}
+  - {id: templates-planes-map-camera, type: module, label: templates/planes/map/camera.ts, ring: adapters, plane: map, role: "the map's camera: fit, zoom at a point, screen to world, bring a note into view"}
+  - {id: templates-planes-map-selection, type: module, label: templates/planes/map/selection.ts, ring: adapters, plane: map, role: "the map's selection and the buttons that depend on it"}
+  - {id: templates-planes-map-filter, type: module, label: templates/planes/map/filter.ts, ring: adapters, plane: map, role: "what stays visible on the map: applies the host's filter"}
+  - {id: templates-planes-map-drafts, type: module, label: templates/planes/map/drafts.ts, ring: adapters, plane: map, role: "the layout the browser holds: the map's draft and the rearrangements of a snapshot's recipient"}
+  - {id: templates-planes-map-files, type: module, label: templates/planes/map/files.ts, ring: adapters, plane: map, role: "what the map does with files: export of the selection, writing and reverting the layout"}
+  - {id: templates-planes-map-basemenu, type: module, label: templates/planes/map/basemenu.ts, ring: adapters, plane: map, role: "the menu of a collapsed base: open, folder, close, disconnect"}
+  - {id: templates-planes-map-wheel, type: module, label: templates/planes/map/wheel.ts, ring: adapters, plane: map, role: "the wheel and Safari gestures over the map"}
+  - {id: templates-planes-map-pointers, type: module, label: templates/planes/map/pointers.ts, ring: adapters, plane: map, role: "the hand over the map: press, drag, pan, marquee, pinch, towing the corner"}
+  - {id: templates-planes-map-keyboard, type: module, label: templates/planes/map/keyboard.ts, ring: adapters, plane: map, role: "the keys over the map: one stop in the Tab order, arrows along the shown nodes, Enter opens, Space selects"}
+  - {id: templates-planes-map-dom, type: module, label: templates/planes/map/dom.ts, ring: adapters, plane: map, role: "the map's markup: the stage, the corner map, the buttons in the page's toolbar"}
+
+relations:
+  - {type: imports, from: core-atlas, to: core-links}
+  - {type: imports, from: core-atlas, to: core-payload}
+  - {type: imports, from: core-atlas, to: core-words-index}
+  - {type: imports, from: core-compose, to: core-atlas}
+  - {type: imports, from: core-compose, to: core-links}
+  - {type: imports, from: core-compose, to: core-payload}
+  - {type: imports, from: core-compose, to: core-spa}
+  - {type: imports, from: core-entities, to: core-graph}
+  - {type: imports, from: core-entities, to: core-block}
+  - {type: imports, from: core-measures, to: core-links}
+  - {type: imports, from: core-mermaid, to: core-graph}
+  - {type: imports, from: core-mermaid, to: core-links}
+  - {type: imports, from: core-markdown, to: core-block}
+  - {type: imports, from: core-markdown, to: core-links}
+  - {type: imports, from: core-base, to: core-graph}
+  - {type: imports, from: core-base, to: core-links}
+  - {type: imports, from: core-graph, to: core-palette}
+  - {type: imports, from: core-graph, to: core-block}
+  - {type: imports, from: templates-page-bar, to: core-plane}
+  - {type: imports, from: templates-page-bar, to: core-palette}
+  - {type: imports, from: templates-page-diagram, to: core-palette}
+  - {type: imports, from: templates-planes-surroundings-view, to: core-palette}
+  - {type: imports, from: templates-planes-surroundings-view, to: core-plane}
+  - {type: imports, from: templates-planes-map-render, to: core-palette}
+  - {type: imports, from: core-base, to: core-refusal}
+  - {type: imports, from: core-declaration, to: core-refusal}
+  - {type: imports, from: core-refusal, to: core-words-en}
+  - {type: imports, from: core-refusal, to: core-words-index}
+  - {type: imports, from: shell-connections, to: core-refusal}
+  - {type: imports, from: shell-knowledge, to: core-refusal}
+  - {type: imports, from: shell-notes, to: core-refusal}
+  - {type: imports, from: shell-serve, to: core-refusal}
+  - {type: imports, from: shell-serve-held, to: core-refusal}
+  - {type: imports, from: templates-js-server, to: core-refusal}
+  - {type: imports, from: templates-connection-screen-client, to: core-refusal}
+  - {type: imports, from: core-base, to: core-language}
+  - {type: imports, from: core-declaration, to: core-base}
+  - {type: imports, from: core-declaration, to: core-links}
+  - {type: imports, from: core-declaration, to: core-words-index}
+  - {type: imports, from: core-declaration, to: core-language}
+  - {type: imports, from: shell-built, to: core-required}
+  - {type: imports, from: core-payload, to: core-language}
+  - {type: imports, from: core-markdown, to: core-words-index}
+  - {type: imports, from: core-spa, to: core-block}
+  - {type: imports, from: core-spa, to: core-language}
+  - {type: imports, from: shell-serve, to: shell-serve-held}
+  - {type: imports, from: shell-serve, to: shell-serve-watch}
+  - {type: imports, from: shell-serve-held, to: core-base}
+  - {type: imports, from: shell-serve-held, to: shell-paths}
+  - {type: imports, from: shell-serve-held, to: shell-registry}
+  - {type: imports, from: shell-serve-held, to: shell-read-base}
+  - {type: imports, from: shell-serve-watch, to: shell-paths}
+  - {type: imports, from: shell-serve-watch, to: shell-atomic}
+  - {type: imports, from: shell-serve-watch, to: shell-serve-held}
+  - {type: imports, from: shell-walk, to: shell-paths}
+  - {type: imports, from: shell-walk, to: core-refusal}
+  - {type: imports, from: shell-registry, to: core-refusal}
+  - {type: imports, from: shell-serve, to: shell-registry}
+  - {type: imports, from: shell-serve, to: core-words-index}
+  - {type: imports, from: shell-read-base, to: core-words-index}
+  - {type: imports, from: templates-page-note, to: core-words-index}
+  - {type: imports, from: core-words-index, to: core-words-en}
+  - {type: imports, from: core-words-index, to: core-words-ru}
+  - {type: imports, from: core-words-ru, to: core-words-index}
+  - {type: imports, from: templates-page-host, to: core-words-index}
+  - {type: imports, from: core-measures, to: core-words-index}
+  - {type: imports, from: templates-js-server, to: core-words-index}
+  - {type: imports, from: templates-js-markdown, to: core-words-index}
+  - {type: imports, from: templates-page-region, to: core-words-index}
+  - {type: imports, from: templates-js-boot, to: templates-js-prefs}
+  - {type: imports, from: core-required, to: core-base}
+  - {type: imports, from: core-required, to: core-links}
+  - {type: imports, from: core-required, to: core-text}
+  - {type: imports, from: core-links, to: core-text}
+  - {type: imports, from: core-markdown, to: core-text}
+  - {type: imports, from: core-spa, to: core-text}
+  - {type: imports, from: core-spa, to: core-base}
+  - {type: imports, from: core-spa, to: core-graph}
+  - {type: imports, from: core-spa, to: core-payload}
+  - {type: imports, from: shell-assemble, to: core-graph}
+  - {type: imports, from: shell-assemble, to: shell-bundler}
+  - {type: imports, from: shell-assemble, to: core-mermaid}
+  - {type: imports, from: shell-assemble, to: core-payload}
+  - {type: imports, from: shell-built, to: core-block}
+  - {type: imports, from: shell-built, to: core-language}
+  - {type: imports, from: core-language, to: core-text}
+  - {type: imports, from: core-measures, to: core-language}
+  - {type: imports, from: core-words-index, to: core-language}
+  - {type: imports, from: shell-mcp, to: core-language}
+  - {type: imports, from: shell-built, to: shell-assemble}
+  - {type: imports, from: shell-built, to: shell-atomic}
+  - {type: imports, from: shell-built, to: core-measures}
+  - {type: imports, from: shell-built, to: shell-paths}
+  - {type: imports, from: shell-built, to: shell-read-base}
+  # A walk over what is connected: the registry holds the list, and there is
+  # nowhere to gather it again (ADR-0009).
+  - {type: imports, from: shell-built, to: shell-registry}
+  - {type: imports, from: shell-built, to: core-base}
+  - {type: imports, from: shell-built, to: core-refusal}
+  - {type: imports, from: shell-built, to: shell-walk}
+  - {type: imports, from: shell-read-base, to: core-required}
+  - {type: imports, from: shell-read-base, to: shell-registry}
+  - {type: imports, from: shell-read-base, to: shell-walk}
+  - {type: imports, from: shell-mcp, to: shell-built}
+  - {type: imports, from: shell-mcp, to: shell-rpc}
+  - {type: imports, from: shell-mcp, to: shell-paths}
+  - {type: imports, from: shell-mcp, to: shell-read-base}
+  - {type: imports, from: shell-mcp, to: core-base}
+  - {type: imports, from: shell-mcp, to: core-links}
+  - {type: imports, from: shell-mcp, to: core-refusal}
+  - {type: imports, from: shell-connections, to: core-base}
+  - {type: imports, from: shell-connections, to: core-names}
+  - {type: imports, from: shell-connections, to: core-language}
+  - {type: imports, from: templates-connection-screen-names, to: core-names}
+  - {type: imports, from: shell-connections, to: core-declaration}
+  - {type: imports, from: shell-connections, to: shell-paths}
+  - {type: imports, from: shell-connections, to: shell-registry}
+  - {type: imports, from: shell-mcp, to: shell-notes}
+  - {type: imports, from: shell-notes, to: core-base}
+  - {type: imports, from: shell-notes, to: core-payload}
+  - {type: imports, from: shell-notes, to: core-spa}
+  - {type: imports, from: shell-notes, to: shell-built}
+  - {type: imports, from: shell-notes, to: shell-atomic}
+  - {type: imports, from: shell-notes, to: shell-paths}
+  - {type: imports, from: shell-notes, to: shell-registry}
+  - {type: imports, from: shell-notes, to: shell-read-base}
+  - {type: imports, from: shell-notes, to: shell-walk}
+  - {type: imports, from: shell-knowledge, to: shell-walk}
+  - {type: imports, from: shell-serve, to: shell-notes}
+  - {type: imports, from: shell-knowledge, to: core-base}
+  - {type: imports, from: shell-knowledge, to: core-declaration}
+  - {type: imports, from: shell-connections, to: shell-atomic}
+  - {type: imports, from: shell-knowledge, to: shell-atomic}
+  - {type: imports, from: shell-knowledge, to: shell-paths}
+  - {type: imports, from: shell-knowledge, to: shell-registry}
+  - {type: imports, from: shell-mcp, to: shell-knowledge}
+  - {type: imports, from: shell-serve, to: shell-knowledge}
+  - {type: imports, from: shell-cli, to: shell-connections}
+  - {type: imports, from: shell-mcp, to: shell-connections}
+  - {type: imports, from: shell-serve, to: shell-connections}
+  - {type: imports, from: shell-cli, to: shell-built}
+  - {type: imports, from: shell-cli, to: shell-registry}
+  - {type: imports, from: shell-mcp, to: shell-registry}
+  - {type: imports, from: shell-mcp, to: shell-walk}
+  - {type: imports, from: shell-serve, to: shell-walk}
+  - {type: imports, from: shell-registry, to: core-base}
+  - {type: imports, from: shell-registry, to: shell-paths}
+  - {type: imports, from: shell-registry, to: shell-walk}
+  - {type: imports, from: shell-connections, to: shell-walk}
+  - {type: imports, from: shell-cli, to: shell-assemble}
+  - {type: imports, from: shell-cli, to: shell-read-base}
+  - {type: imports, from: shell-cli, to: shell-paths}
+  - {type: imports, from: shell-cli, to: shell-atomic}
+  - {type: imports, from: shell-cli, to: shell-walk}
+  - {type: imports, from: shell-cli, to: core-language}
+  - {type: imports, from: shell-serve, to: shell-assemble}
+  - {type: imports, from: shell-serve, to: shell-atomic}
+  - {type: imports, from: shell-serve, to: core-base}
+  - {type: imports, from: shell-serve, to: core-connection-screen}
+  - {type: imports, from: shell-serve, to: shell-read-base}
+  - {type: imports, from: shell-serve, to: shell-paths}
+  - {type: imports, from: shell-read-base, to: core-base}
+  - {type: imports, from: shell-read-base, to: core-compose}
+  - {type: imports, from: shell-read-base, to: core-entities}
+  - {type: imports, from: shell-read-base, to: core-graph}
+  - {type: imports, from: shell-read-base, to: core-measures}
+  - {type: imports, from: shell-read-base, to: core-links}
+  - {type: imports, from: shell-read-base, to: core-refusal}
+  - {type: imports, from: shell-read-base, to: core-payload}
+  - {type: imports, from: shell-read-base, to: core-spa}
+  - {type: imports, from: shell-read-base, to: shell-paths}
+  - {type: imports, from: templates-js-boot, to: templates-js-payload}
+  - {type: imports, from: templates-js-boot, to: templates-js-markdown}
+  - {type: imports, from: templates-js-boot, to: templates-js-server}
+  - {type: imports, from: templates-js-server, to: templates-js-payload}
+  - {type: imports, from: templates-js-server, to: core-connection-screen}
+  - {type: imports, from: templates-js-server, to: core-payload}
+  - {type: imports, from: templates-js-server, to: templates-connection-screen-client}
+  - {type: imports, from: templates-js-payload, to: core-payload}
+  - {type: imports, from: templates-js-payload, to: templates-page-frame}
+  - {type: imports, from: templates-js-dive, to: core-payload}
+  - {type: imports, from: templates-js-boot, to: templates-page-frame}
+  - {type: imports, from: templates-js-connection-screen, to: templates-page-frame}
+  - {type: imports, from: templates-js-markdown, to: core-markdown}
+  - {type: imports, from: templates-js-markdown, to: templates-page-address}
+  - {type: imports, from: templates-page-host, to: core-links}
+  - {type: imports, from: templates-page-host, to: core-payload}
+  - {type: imports, from: templates-page-host, to: core-plane}
+  - {type: imports, from: templates-page-host, to: core-spa}
+  - {type: imports, from: templates-page-page, to: templates-page-frame}
+  - {type: imports, from: templates-page-page, to: templates-js-payload}
+  - {type: imports, from: templates-page-page, to: templates-page-host}
+  - {type: imports, from: templates-js-boot, to: templates-page-page}
+  - {type: imports, from: core-planes-map, to: core-payload}
+  - {type: imports, from: templates-js-boot, to: templates-page-planes}
+  - {type: imports, from: templates-js-boot, to: templates-page-root}
+  - {type: imports, from: templates-js-boot, to: templates-page-address}
+  - {type: imports, from: templates-js-boot, to: templates-page-lend}
+  - {type: imports, from: templates-js-boot, to: templates-page-keys}
+  - {type: imports, from: templates-page-keys, to: templates-page-plane}
+  - {type: imports, from: templates-page-reader, to: templates-page-address}
+  - {type: imports, from: templates-page-reader, to: templates-page-host}
+  - {type: imports, from: templates-page-page, to: templates-page-reader}
+  - {type: imports, from: templates-page-page, to: templates-page-address}
+  - {type: imports, from: templates-page-page, to: templates-js-server}
+  - {type: imports, from: templates-page-page, to: templates-js-dive}
+  - {type: imports, from: templates-page-keys, to: templates-page-reader}
+  - {type: imports, from: templates-page-menu-view, to: templates-page-menu}
+  - {type: imports, from: templates-page-chrome, to: templates-page-menu-view}
+  - {type: imports, from: templates-page-chrome, to: templates-page-status}
+  - {type: imports, from: templates-page-page, to: templates-page-status}
+  - {type: imports, from: templates-page-keys, to: templates-page-menu}
+  - {type: imports, from: templates-page-guards, to: templates-page-menu}
+  - {type: imports, from: templates-planes-map-basemenu, to: templates-page-menu}
+  - {type: imports, from: templates-planes-map-pointers, to: templates-page-menu}
+  - {type: imports, from: templates-js-boot, to: templates-page-chrome}
+  - {type: imports, from: templates-page-reader-view, to: templates-page-host}
+  - {type: imports, from: templates-page-reader-view, to: templates-page-note}
+  - {type: imports, from: templates-page-reader-view, to: templates-page-place}
+  - {type: imports, from: templates-page-reader-view, to: templates-page-reader}
+  - {type: imports, from: templates-page-reader-view, to: templates-page-textsize}
+  - {type: imports, from: templates-page-note, to: templates-js-markdown}
+  - {type: imports, from: templates-page-note, to: core-markdown}
+  - {type: imports, from: templates-page-note, to: templates-page-host}
+  - {type: imports, from: templates-page-textsize, to: templates-js-prefs}
+  - {type: imports, from: templates-js-theme, to: templates-js-prefs}
+  - {type: imports, from: templates-planes-map-drafts, to: templates-js-prefs}
+  - {type: imports, from: templates-page-place, to: templates-js-prefs}
+  - {type: imports, from: templates-page-chrome, to: templates-page-host}
+  - {type: imports, from: templates-page-chrome, to: templates-page-reader}
+  - {type: imports, from: templates-page-chrome, to: templates-page-reader-view}
+  - {type: imports, from: templates-page-diagram, to: core-payload}
+  - {type: imports, from: templates-page-note, to: templates-page-diagram}
+  - {type: imports, from: templates-page-note, to: core-payload}
+  - {type: imports, from: templates-page-note, to: core-atlas}
+  - {type: imports, from: templates-js-boot, to: templates-page-diagram}
+  - {type: imports, from: templates-page-bar, to: templates-page-host}
+  - {type: imports, from: templates-page-bar, to: templates-js-theme}
+  - {type: imports, from: templates-page-bar, to: templates-js-server}
+  - {type: imports, from: templates-page-bar, to: templates-page-menu}
+  - {type: imports, from: templates-page-bar, to: core-payload}
+  - {type: imports, from: templates-connection-screen-client, to: core-connection-screen}
+  - {type: imports, from: shell-walk, to: core-connection-screen}
+  - {type: imports, from: templates-page-chrome, to: templates-page-bar}
+  - {type: imports, from: templates-page-chrome, to: templates-page-region}
+  - {type: imports, from: templates-page-reader-view, to: templates-page-region}
+  - {type: imports, from: templates-page-plane, to: core-payload}
+  - {type: imports, from: templates-page-plane, to: core-words-index}
+  - {type: imports, from: templates-page-plane, to: templates-page-host}
+  - {type: imports, from: templates-page-planes, to: templates-planes-map-mount}
+  - {type: imports, from: templates-page-planes, to: templates-planes-surroundings-mount}
+  - {type: imports, from: templates-planes-surroundings-mount, to: core-planes-surroundings}
+  - {type: imports, from: templates-planes-surroundings-mount, to: templates-page-plane}
+  - {type: imports, from: templates-planes-surroundings-mount, to: templates-planes-surroundings-view}
+  - {type: imports, from: templates-planes-surroundings-view, to: core-planes-surroundings}
+  - {type: imports, from: templates-planes-surroundings-view, to: templates-page-plane}
+  - {type: imports, from: templates-planes-surroundings-view, to: templates-js-dive}
+  - {type: imports, from: templates-page-root, to: templates-page-host}
+  - {type: imports, from: templates-page-root, to: templates-page-address}
+  - {type: imports, from: templates-page-root, to: templates-page-plane}
+  - {type: imports, from: templates-planes-map-mount, to: core-planes-map}
+  - {type: imports, from: templates-planes-map-mount, to: templates-page-plane}
+  - {type: imports, from: core-planes-map, to: core-plane}
+  - {type: imports, from: core-planes-surroundings, to: core-payload}
+  - {type: imports, from: core-planes-surroundings, to: core-plane}
+  - {type: imports, from: core-planes-surroundings, to: core-language}
+  - {type: imports, from: templates-js-boot, to: templates-page-guards}
+  - {type: imports, from: templates-page-guards, to: templates-page-host}
+  - {type: imports, from: templates-page-guards, to: templates-page-plane}
+  - {type: imports, from: templates-planes-map-mount, to: templates-js-server}
+  - {type: imports, from: templates-planes-map-mount, to: templates-planes-map-state}
+  - {type: imports, from: templates-planes-map-state, to: core-planes-map}
+  - {type: imports, from: templates-planes-map-state, to: templates-page-plane}
+  - {type: imports, from: templates-planes-map-minimap, to: core-planes-map}
+  - {type: imports, from: templates-planes-map-minimap, to: templates-planes-map-state}
+  - {type: imports, from: templates-planes-map-render, to: core-atlas}
+  - {type: imports, from: templates-planes-map-render, to: core-payload}
+  - {type: imports, from: templates-planes-map-render, to: core-planes-map}
+  - {type: imports, from: templates-planes-map-render, to: templates-planes-map-minimap}
+  - {type: imports, from: templates-planes-map-render, to: templates-planes-map-state}
+  - {type: imports, from: templates-planes-map-camera, to: templates-planes-map-state}
+  - {type: imports, from: templates-planes-map-camera, to: templates-planes-map-render}
+  - {type: imports, from: templates-planes-map-filter, to: core-plane}
+  - {type: imports, from: templates-planes-map-filter, to: core-planes-map}
+  - {type: imports, from: templates-planes-map-filter, to: templates-planes-map-selection}
+  - {type: imports, from: templates-planes-map-filter, to: templates-planes-map-state}
+  - {type: imports, from: templates-planes-map-labels, to: templates-planes-map-render}
+  - {type: imports, from: templates-planes-map-labels, to: templates-planes-map-state}
+  - {type: imports, from: templates-planes-map-selection, to: templates-planes-map-render}
+  - {type: imports, from: templates-planes-map-selection, to: templates-planes-map-state}
+  - {type: imports, from: templates-planes-map-drafts, to: core-payload}
+  - {type: imports, from: templates-planes-map-drafts, to: core-planes-map}
+  - {type: imports, from: templates-planes-map-drafts, to: templates-planes-map-state}
+  - {type: imports, from: templates-planes-map-files, to: core-planes-map}
+  - {type: imports, from: templates-planes-map-files, to: templates-js-server}
+  - {type: imports, from: templates-planes-map-files, to: templates-planes-map-camera}
+  - {type: imports, from: templates-planes-map-files, to: templates-planes-map-drafts}
+  - {type: imports, from: templates-planes-map-files, to: templates-planes-map-filter}
+  - {type: imports, from: templates-planes-map-files, to: templates-planes-map-labels}
+  - {type: imports, from: templates-planes-map-files, to: templates-planes-map-render}
+  - {type: imports, from: templates-planes-map-files, to: templates-planes-map-state}
+  - {type: imports, from: templates-planes-map-basemenu, to: templates-js-server}
+  - {type: imports, from: templates-planes-map-basemenu, to: templates-js-dive}
+  - {type: imports, from: templates-planes-map-basemenu, to: core-payload}
+  - {type: imports, from: templates-planes-map-basemenu, to: templates-planes-map-state}
+  - {type: imports, from: templates-planes-map-mount, to: templates-planes-map-basemenu}
+  - {type: imports, from: templates-planes-map-mount, to: templates-planes-map-camera}
+  - {type: imports, from: templates-planes-map-mount, to: templates-planes-map-files}
+  - {type: imports, from: templates-planes-map-mount, to: templates-planes-map-pointers}
+  - {type: imports, from: templates-planes-map-mount, to: templates-planes-map-keyboard}
+  - {type: imports, from: templates-planes-map-keyboard, to: templates-planes-map-camera}
+  - {type: imports, from: templates-planes-map-keyboard, to: templates-planes-map-pointers}
+  - {type: imports, from: templates-planes-map-keyboard, to: templates-planes-map-filter}
+  - {type: imports, from: templates-planes-map-keyboard, to: templates-planes-map-selection}
+  - {type: imports, from: templates-planes-map-keyboard, to: templates-planes-map-state}
+  - {type: imports, from: templates-planes-map-mount, to: templates-planes-map-render}
+  - {type: imports, from: templates-planes-map-mount, to: templates-planes-map-selection}
+  - {type: imports, from: templates-planes-map-mount, to: templates-planes-map-wheel}
+  - {type: imports, from: templates-planes-map-pointers, to: templates-js-dive}
+  - {type: imports, from: templates-planes-map-pointers, to: templates-planes-map-basemenu}
+  - {type: imports, from: templates-planes-map-pointers, to: templates-planes-map-camera}
+  - {type: imports, from: templates-planes-map-pointers, to: templates-planes-map-files}
+  - {type: imports, from: templates-planes-map-pointers, to: templates-planes-map-labels}
+  - {type: imports, from: templates-planes-map-pointers, to: templates-planes-map-minimap}
+  - {type: imports, from: templates-planes-map-pointers, to: templates-planes-map-render}
+  - {type: imports, from: templates-planes-map-pointers, to: templates-planes-map-selection}
+  - {type: imports, from: templates-planes-map-pointers, to: core-payload}
+  - {type: imports, from: templates-planes-map-pointers, to: core-planes-map}
+  - {type: imports, from: templates-planes-map-pointers, to: templates-planes-map-state}
+  - {type: imports, from: templates-planes-map-wheel, to: templates-planes-map-camera}
+  - {type: imports, from: templates-planes-map-wheel, to: templates-planes-map-render}
+  - {type: imports, from: templates-planes-map-wheel, to: templates-planes-map-state}
+  - {type: imports, from: templates-planes-map-dom, to: templates-planes-map-state}
+  - {type: imports, from: templates-planes-map-dom, to: core-words-index}
+  - {type: imports, from: templates-planes-map-mount, to: templates-planes-map-dom}
+  - {type: imports, from: templates-planes-map-mount, to: templates-planes-map-drafts}
+  - {type: imports, from: templates-planes-map-mount, to: templates-planes-map-filter}
+  - {type: imports, from: templates-planes-map-mount, to: templates-planes-map-labels}
+  - {type: imports, from: templates-connection-screen-roster, to: templates-connection-screen-client}
+  - {type: imports, from: templates-connection-screen-roster, to: templates-connection-screen-status-line}
+  - {type: imports, from: templates-connection-screen-knowledge, to: templates-connection-screen-client}
+  - {type: imports, from: templates-connection-screen-knowledge, to: templates-connection-screen-roster}
+  - {type: imports, from: templates-connection-screen-knowledge, to: templates-connection-screen-status-line}
+  - {type: imports, from: templates-connection-screen-folders, to: templates-connection-screen-client}
+  - {type: imports, from: templates-connection-screen-folders, to: templates-connection-screen-names}
+  - {type: imports, from: templates-connection-screen-folders, to: templates-connection-screen-roster}
+  - {type: imports, from: templates-connection-screen-folders, to: templates-connection-screen-status-line}
+  - {type: imports, from: templates-js-connection-screen, to: templates-connection-screen-client}
+  - {type: imports, from: templates-js-connection-screen, to: templates-connection-screen-folders}
+  - {type: imports, from: templates-js-connection-screen, to: templates-connection-screen-knowledge}
+  - {type: imports, from: templates-js-connection-screen, to: templates-connection-screen-roster}
+  - {type: imports, from: templates-js-connection-screen, to: templates-connection-screen-status-line}
+  - {type: imports, from: templates-js-connection-screen, to: templates-connection-screen-screen}
+  - {type: imports, from: templates-connection-screen-bases-view, to: templates-connection-screen-client}
+  - {type: imports, from: templates-connection-screen-bases-view, to: templates-connection-screen-knowledge}
+  - {type: imports, from: templates-connection-screen-bases-view, to: templates-connection-screen-names}
+  - {type: imports, from: templates-connection-screen-bases-view, to: templates-connection-screen-roster}
+  - {type: imports, from: templates-connection-screen-add-view, to: templates-connection-screen-folders}
+  - {type: imports, from: templates-connection-screen-add-view, to: templates-connection-screen-names}
+  - {type: imports, from: templates-connection-screen-screen, to: templates-js-theme}
+  - {type: imports, from: templates-connection-screen-screen, to: templates-page-region}
+  - {type: imports, from: templates-connection-screen-screen, to: core-words-index}
+  - {type: imports, from: templates-connection-screen-add-view, to: core-words-index}
+  - {type: imports, from: templates-connection-screen-client, to: core-words-index}
+  - {type: imports, from: templates-connection-screen-roster, to: core-words-index}
+  - {type: imports, from: templates-connection-screen-folders, to: core-words-index}
+  - {type: imports, from: templates-js-connection-screen, to: templates-js-prefs}
+  - {type: imports, from: templates-page-bar, to: templates-page-words}
+  - {type: imports, from: templates-page-chrome, to: templates-page-words}
+  - {type: imports, from: templates-page-page, to: templates-js-prefs}
+  - {type: imports, from: templates-page-root, to: templates-page-words}
+  - {type: imports, from: templates-page-words, to: core-words-index}
+  - {type: imports, from: templates-connection-screen-add-view, to: templates-page-words}
+  - {type: imports, from: templates-connection-screen-bases-view, to: templates-page-words}
+  - {type: imports, from: templates-connection-screen-bases-view, to: core-words-index}
+  - {type: imports, from: templates-connection-screen-screen, to: templates-page-words}
+  - {type: imports, from: templates-js-connection-screen, to: core-words-index}
+  - {type: imports, from: core-connection-screen, to: core-words-index}
+  - {type: imports, from: shell-assemble, to: core-words-index}
+  - {type: imports, from: shell-connections, to: core-words-index}
+  - {type: imports, from: templates-connection-screen-screen, to: templates-connection-screen-add-view}
+  - {type: imports, from: templates-connection-screen-screen, to: templates-connection-screen-bases-view}
+  - {type: imports, from: templates-connection-screen-screen, to: templates-connection-screen-folders}
+  - {type: imports, from: templates-connection-screen-screen, to: templates-connection-screen-knowledge}
+  - {type: imports, from: templates-connection-screen-screen, to: templates-connection-screen-names}
+  - {type: imports, from: templates-connection-screen-screen, to: templates-connection-screen-roster}
+  - {type: imports, from: templates-connection-screen-screen, to: templates-connection-screen-status-line}
+  - {type: imports, from: templates-page-keys, to: templates-page-guards}
+  - {type: imports, from: templates-planes-map-minimap, to: templates-planes-map-dom}
+  - {type: imports, from: templates-planes-map-render, to: templates-planes-map-dom}
+
+views:
+  - id: v-modules
+    title: How the tool is built
+    target_note: kb/00-meta/architecture.md
+    group_by: ring
+    summary_from: role
+    direction: LR

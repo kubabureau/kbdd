@@ -1,0 +1,12 @@
+{
+  // The browser tests' TypeScript: node for the side that drives the browser,
+  // and the DOM for the bodies of `page.evaluate`, which run in it. One file
+  // holds both, so one check does.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "jsx": "react-jsx",
+    "types": ["node"]
+  },
+  "include": ["**/*.ts", "../playwright.config.ts"]
+}

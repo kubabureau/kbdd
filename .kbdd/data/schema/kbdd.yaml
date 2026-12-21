@@ -1,0 +1,32 @@
+# The vocabulary of the domain "how the tool is built".
+#
+# One entity and one relation: a module and its import. No more is needed; a
+# capability is added when its absence has started to get in the way.
+id: kbdd
+title: How the tool is built
+
+entities:
+  module:
+    label: Modules
+    attributes:
+      # A ring, not a folder (ADR-0015). The order of the values is the order
+      # of the groups on the map and the order of dependency: each ring imports
+      # only those to its left. Infrastructure sits deeper than the application
+      # ring, not outside it as in the textbook Onion: there are no ports, and
+      # application code calls files directly. This is a named gap, not an
+      # oversight.
+      ring:
+        type: enum
+        values: [domain, infrastructure, application, adapters]
+        required: true
+      role: {type: text}
+      # The plane the module belongs to. Its modules import only modules of the
+      # same plane and one line of registration: the island is sealed by a
+      # declaration, not by an agreement.
+      plane: {type: enum, values: [map, surroundings]}
+
+relations:
+  imports:
+    label: imports
+    from: module
+    to: module

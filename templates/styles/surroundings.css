@@ -1,0 +1,36 @@
+/* The surroundings plane: the note in the middle, who links to it and where it
+   links in the columns beside it. */
+/* The box steps aside for the reader and is what the columns measure: three or
+   one is decided by the room left beside the reader, not by the window. By the
+   window, at 1024 with the reader open the side columns would get about a
+   hundred pixels and break their titles word by word. */
+.surroundings-box{position:absolute;inset:0;container-type:inline-size;
+            padding-right:var(--plane-free-right);transition:padding-right var(--motion-base) var(--ease)}
+.surroundings{height:100%;box-sizing:border-box;display:grid;
+        grid-template-columns:minmax(0,1fr) minmax(220px,1.1fr) minmax(0,1fr);gap:16px;
+        padding:0 16px 56px;overflow:hidden}
+.surroundings-col,.surroundings-start{overflow:auto;min-height:0}
+.surroundings h2{font-size:var(--text-h3);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
+.surroundings h3{font-size:var(--text-sm);color:var(--muted);margin:12px 0 4px;display:flex;align-items:center;gap:6px}
+.surroundings h3::before{content:"";width:8px;height:8px;border-radius:var(--r-pill);background:var(--dot)}
+.surroundings-card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;
+             padding:8px 10px;margin:0 0 6px;border:1px solid var(--line);border-radius:var(--r-md);
+             background:var(--panel);font-size:var(--text-ui);cursor:pointer}
+.surroundings-card:hover{border-color:var(--accent)}
+.surroundings-title{color:var(--ink)}
+.surroundings-path{font-size:var(--text-sm);color:var(--muted);word-break:break-all}
+.surroundings-sem{font-size:var(--text-xs);color:var(--accent)}
+.surroundings-centre{align-self:start;padding:16px;border:1px solid var(--line-strong);border-radius:var(--r-lg);
+               background:var(--panel);box-shadow:var(--shadow-sm)}
+.surroundings-centre h1{font-size:var(--text-h2);margin:6px 0}
+.surroundings-type{font-size:var(--text-sm);color:var(--dot)}
+.surroundings-when,.surroundings-count{font-size:var(--text-sm);color:var(--muted);margin:4px 0 0}
+.surroundings-none,.surroundings-hidden{font-size:var(--text-sm);color:var(--muted)}
+.surroundings-start{grid-column:1 / -1;max-width:560px;justify-self:center;width:100%}
+/* Narrow: one column, the note first. 700: two side columns of 200 and the
+   centre's 220, with the gaps and the margins. */
+@container (max-width:700px){
+  .surroundings{grid-template-columns:minmax(0,1fr);overflow:auto}
+  .surroundings-centre{order:-1}
+  .surroundings-col{overflow:visible}
+}

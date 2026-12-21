@@ -1,0 +1,60 @@
+/* The map's camera: what part of the world is on screen and how big.
+   The camera itself is `view` in the map's state; these move it, and the
+   caller — or the function, where it says so — redraws. */
+import type { MapState } from "./state.ts";
+import { position } from "./render.ts";
+
+/* Zoom about a point on the screen: whatever world the point covers stays under
+   it. The clamp lives here rather than in the callers — the wheel and two
+   fingers are two ways of asking for the same thing, and two copies of
+   `0.15…4` diverge. Moves the camera; the caller redraws. */
+export function zoomAt(s: Pick<MapState, "dom" | "view">, cx: number, cy: number, factor: number): void {
+  const r = s.dom.svg.getBoundingClientRect();
+  const { view } = s;
+  const mx = cx - r.left, my = cy - r.top;
+  const k = Math.min(4, Math.max(0.15, view.k * factor));
+  view.x = mx - (mx - view.x) * (k / view.k);
+  view.y = my - (my - view.y) * (k / view.k);
+  view.k = k;
+}
+
+export function fit(s: Pick<MapState, "dom" | "graph" | "host" | "lines" | "mini" | "view" | "areas">): void {
+  const { nodes } = s.graph;
+  if (!nodes.length) return;
+  const xs = nodes.map((n) => n.x), ys = nodes.map((n) => n.y);
+  const pad = 90;
+  const minX = Math.min(...xs) - pad, maxX = Math.max(...xs) + pad;
+  const minY = Math.min(...ys) - pad, maxY = Math.max(...ys) + pad;
+  const r = s.dom.svg.getBoundingClientRect();
+  /* The stage runs edge to edge under the toolbar, and the toolbar takes clicks.
+     A node fitted into that strip cannot be opened, cannot be dragged out and
+     cannot be caught by the band — and an arranged layout puts nodes there.
+     Fitting into the strip that is actually reachable costs a little zoom and
+     no node. */
+  const top = Math.max(0, s.host.inset() - r.top) + 8;
+  const w = r.width || 1200, h = (r.height || 800) - top;
+  const { view } = s;
+  view.k = Math.min(w / (maxX - minX), h / (maxY - minY), 2.2);
+  view.x = w / 2 - ((minX + maxX) / 2) * view.k;
+  view.y = top + h / 2 - ((minY + maxY) / 2) * view.k;
+  position(s);
+}
+
+/* A point on the screen, said in the map's own coordinates. */
+export function toWorld(s: Pick<MapState, "dom" | "view">, cx: number, cy: number): { x: number; y: number } {
+  const r = s.dom.svg.getBoundingClientRect();
+  const { view } = s;
+  return { x: (cx - r.left - view.x) / view.k, y: (cy - r.top - view.y) / view.k };
+}
+
+/* A quarter in from the left, where the reader open at the edge does not
+   cover it. */
+export function focusOn(s: Pick<MapState, "dom" | "graph" | "lines" | "mini" | "view" | "areas">, id: string): void {
+  const node = s.graph.by.get(id);
+  if (!node) return;
+  const r = s.dom.svg.getBoundingClientRect();
+  const { view } = s;
+  view.x = r.width * 0.24 - node.x * view.k;
+  view.y = r.height / 2 - node.y * view.k;
+  position(s);
+}

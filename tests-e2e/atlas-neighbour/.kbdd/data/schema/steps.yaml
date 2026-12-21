@@ -1,0 +1,20 @@
+# The vocabulary of the fixture's domain. The core knows nothing about the
+# domain, only about types and relations; the things themselves are in
+# data/entities/steps.yaml.
+
+id: steps
+title: Шаги и проверки
+
+entities:
+  step:
+    label: Шаги
+    color: "3"
+  check:
+    label: Проверки
+    color: "5"
+
+relations:
+  guards:
+    label: сторожит
+    from: check
+    to: step

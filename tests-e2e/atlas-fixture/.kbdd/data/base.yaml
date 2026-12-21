@@ -1,0 +1,39 @@
+# The connections base of the browser tests.
+#
+# There is one atlas, and it is a view of the connections base (ADR-0006). The
+# real connections base lives on the machine, in `~/.kbdd/connections/`, and
+# what it holds depends on what is connected on that machine. The tests must
+# not read it: another clone holds something else there, or nothing.
+#
+# So the tests have their own, in the repository: it declares two real corpora
+# as its neighbours, and so it gives a real map, the same in every clone.
+
+name: atlas-fixture
+
+types:
+  - id: observation
+    label: Наблюдения
+  - id: index
+    label: Указатели
+
+default: index
+
+# Notes of its own, not a README alone: the atlas must hold a node of its own
+# base that a test can reach. Without them a test lands on a neighbour's node
+# and checks something other than what it names.
+knowledge:
+  - README.md
+  - what-the-atlas-draws.md
+  - what-it-is-not.md
+  - why-one.md
+  - layout.md
+
+# Names, not paths: the registry resolves them, and the tests have their own,
+# `tests-e2e/machine`, which a command builds together with the fixtures. The
+# tests must not read a person's own registry: it holds what that person has
+# connected.
+bases:
+  # On the right: what the base calls itself, not the word it is connected
+  # under here (ADR-0007). On the left: the word this base's prose calls it.
+  neighbour: atlas-neighbour
+  kbdd: kbdd

@@ -1,0 +1,12 @@
+{
+  // The page's TypeScript: the domain's options plus the browser and JSX. The
+  // domain keeps its own check without DOM (../tsconfig.json), so a rule that
+  // reaches for `document` still fails there. No allowJs: everything the page
+  // imports is TypeScript (ADR-0015).
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "jsx": "react-jsx"
+  },
+  "include": ["js/**/*", "page/**/*", "planes/**/*", "connection-screen/**/*", "../core/**/*.ts"]
+}

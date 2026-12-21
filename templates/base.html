@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- The page of one base: the frames the page's scripts draw into, and the slots assemble.ts fills with the styles, the payload and the scripts. -->
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+<script>try{var t=localStorage.getItem("kbdd:theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+__STYLES__</style>
+</head>
+<body>
+
+<div id="bar">
+  <div id="brand">__TITLE__<small id="sub"></small></div>
+  <nav id="nav"></nav>
+  <div id="planes"></div>
+  <span id="search"></span>
+  <div id="chips"></div>
+  <div id="tools">
+    <span id="plane-tools"></span>
+    <span id="theme"></span>
+  </div>
+</div>
+
+<div id="plane"></div>
+
+<div id="foot">
+  <div id="status" role="status" aria-live="polite"></div>
+  <div id="hint"></div>
+</div>
+
+
+<aside id="reader"></aside>
+
+<div id="corner"></div>
+
+<div id="root"></div>
+<script id="payload" type="application/json">__PAYLOAD__</script>
+<script>
+__SCRIPTS__</script>
+</body>
+</html>

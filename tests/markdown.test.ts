@@ -1,0 +1,232 @@
+/* The markdown parser as the reader uses it.
+ *
+ *     node tests/markdown.test.ts
+ *
+ * The reader's world knows the base: which notes exist, which blocks have a
+ * diagram, where the neighbours answer. */
+import "./machine-guard.ts";
+import { headingId, md, slug } from "../core/markdown.ts";
+import { sayer } from "../core/words/index.ts";
+import { ok, report } from "./harness.ts";
+
+const NOTE = "Схема — она же интерактивна на карте слева.";
+const reader = (over = {}) => ({ hasNote: () => false, hasFile: () => false, graph: () => null, bases: {}, gone: null,
+                                 schemes: null, mermaidNote: NOTE, say: sayer("en"),
+                                 noteHref: (path: string) => `?note=${encodeURIComponent(path)}`, ...over });
+
+/* A link to a note of this page is a real link: an address the keyboard
+   reaches, a middle click opens and a copy keeps, in the page's own form; and
+   it names the note for the page's own click. */
+function notes(){
+  const world = reader({ hasNote: (p: string) => p === "kb/b c.md" || p === "kb/a.md" });
+  const html = md("[b](b%20c.md)", "kb/a.md", world);
+  ok("a link to a note carries the page's address of that note",
+     html.includes('<a class="wl" href="?note=kb%2Fb%20c.md" data-wl="kb/b c.md">b</a>'), html);
+  const at = md("[b](b%20c.md#The%20Part)", "kb/a.md", world);
+  ok("a link to a section keeps the section in its address and names it",
+     at.includes('href="?note=kb%2Fb%20c.md#the-part" data-wl="kb/b c.md" data-at="the-part"'), at);
+  const here = md("[up](#Intro)", "kb/a.md", world);
+  ok("a link to a section of the same note opens that section",
+     here.includes('href="?note=kb%2Fa.md#intro" data-wl="kb/a.md" data-at="intro"'), here);
+  ok("a note the page does not have gets no address", !md("[b](b.md)", "kb/a.md", world).includes("href"));
+  /* The forms the check reads, the reader shows: one pattern for both sides. */
+  for (const written of ["[b](<b c.md>)", '[b](b%20c.md "A title")', "[b](<b c.md> 'A title')"])
+    ok(`${written} is a link to the note`,
+       md(written, "kb/a.md", world).includes('data-wl="kb/b c.md">b</a>'), md(written, "kb/a.md", world));
+}
+
+/* A heading is a place a link can name: it carries an id made from its
+   text by the rule a link to it is read by, and two alike are told apart. */
+function headings(){
+  const html = md("# Intro\n\n## The *Part* `two`!\n\n## Раздел первый\n\n# Intro\n", "", reader());
+  ok("a heading carries the id of its text", html.includes('<h1 id="section-intro">Intro</h1>'), html);
+  ok("marks and punctuation do not reach it", html.includes('id="section-the-part-two"'), html);
+  ok("letters of any script do", html.includes('id="section-раздел-первый"'), html);
+  ok("a second heading alike is told apart", html.includes('<h1 id="section-intro-1">Intro</h1>'), html);
+  const quoted = md("# A\n\n> # A\n", "", reader());
+  ok("one inside a quote is counted with the rest", quoted.includes('id="section-a-1"'), quoted);
+  ok("a link's section reads by the same rule", slug("The Part") === "the-part" && slug("the-part") === "the-part");
+  ok("the reader finds a section by the id its heading carries", headingId("intro") === "section-intro");
+}
+
+function links(){
+  /* A browser strips a leading control character from an address, so
+     `\u0001javascript:` would run as a script; and it reads `/\\host` as
+     `//host`, off the site in the same tab. Neither is an address a note
+     means. */
+  for (const written of ["[a](\u0001javascript:alert%28document.domain%29//x.html)", "[a](/\\evil.example)",
+                         "[a](\\\\evil.example)"])
+    ok(`${JSON.stringify(written)} goes nowhere`, md(written, "", reader()).includes('<a class="wl dead">a</a>'),
+       md(written, "", reader()));
+  const html = md("[app](obsidian://open?vault=x) [site](https://example.com)", "", reader());
+  ok("the reader opens an application's scheme",
+     html.includes('<a href="obsidian://open?vault=x" target="_blank" rel="noopener">app</a>'));
+  ok("and the web", html.includes('<a href="https://example.com" target="_blank" rel="noopener">site</a>'));
+  /* The reader refuses one scheme, the one that runs code in the page, and
+     keeps opening the rest. */
+  ok("a script in a link goes nowhere, here too",
+     md("[hack](javascript:void0)", "", reader()).includes('<a class="wl dead">hack</a>'));
+  ok("however it is spelt", md("[hack](JavaScript:void0)", "", reader()).includes('<a class="wl dead">hack</a>'));
+  /* `//host/x` names a host, not a place in this application: it is the web,
+     and it meets the same scheme rule as any other address. */
+  ok("a link that names a host without a scheme opens as the web",
+     md("[far](//example.com/x)", "", reader())
+       .includes('<a href="https://example.com/x" target="_blank" rel="noopener">far</a>'),
+     md("[far](//example.com/x)", "", reader()));
+  ok("and goes nowhere where the web does not open",
+     md("[far](//example.com/x.md)", "", reader({ schemes: new Set(["mailto"]) }))
+       .includes('<a class="wl dead">far</a>'),
+     md("[far](//example.com/x.md)", "", reader({ schemes: new Set(["mailto"]) })));
+}
+
+/* A file of the project outside the declared knowledge: neither a
+   note to open nor a broken link, and the reader says which. */
+function files(){
+  const world = reader({ hasFile: (p: string) => p === "CHANGELOG.md" });
+  const html = md("[log](../CHANGELOG.md) [gone](../gone.md)", "kb/a.md", world);
+  ok("a file outside the knowledge is drawn as a file of the project",
+     html.includes('<a class="wl file" title="A file of the project, not a note of the base">log</a>'), html);
+  ok("and a link to nothing stays dead", html.includes('<a class="wl dead">gone</a>'), html);
+}
+
+/* The reader shows as code what the link layer reads as code, so the map
+   draws no edge out of a block the reader shows as an example. */
+function fences(){
+  const tilde = md("~~~\n[x](x.md)\n~~~\n", "", reader());
+  ok("a tilde fence is code", tilde.includes("<pre><code>[x](x.md)</code></pre>"), tilde);
+  const long = md("````md\n```\ninner\n```\n````\nafter\n", "", reader());
+  ok("a fence of four holds a fence of three as its content",
+     long.includes("<pre><code>```\ninner\n```</code></pre>") && long.includes("<p>after</p>"), long);
+  const spans = md("see ``a`b`` here", "", reader());
+  ok("inline code fenced by two backticks holds one", spans.includes("<code>a`b</code>"), spans);
+}
+
+/* Front matter is read by the one parser the build reads it by. */
+function frontMatter(){
+  ok("front matter closed at the end of the file is not shown", md("---\ntype: a\n---", "", reader()) === "",
+     md("---\ntype: a\n---", "", reader()));
+  const quote = md("> ---\n> inside\n> ---\n", "", reader());
+  ok("a quote that opens with a rule is not front matter", quote.includes("inside"), quote);
+}
+
+/* What the link layer does not count, the reader does not show. */
+function comments(){
+  const html = md("a <!-- [x](x.md) --> b\n\n<!--\n[y](y.md)\n-->\n\nc\n", "", reader());
+  ok("a comment inside a line is not shown", !html.includes(">x<") && !html.includes("&lt;!--") && html.includes("<p>a"), html);
+  ok("nor one over several lines", !html.includes(">y<") && html.includes("<p>c</p>"), html);
+  const code = md("```\n<!-- shown -->\n```\n", "", reader());
+  ok("a comment in a code block is code", code.includes("&lt;!-- shown --&gt;"), code);
+}
+
+/* Emphasis is read in the text, not in the HTML a link became. */
+function emphasis(){
+  const href = md("[x](https://e.com/a*b*c) and [y](https://e.com/p~~q~~r)", "", reader());
+  ok("a star in an address stays a star", href.includes('href="https://e.com/a*b*c"'), href);
+  ok("and a tilde pair stays a tilde pair", href.includes('href="https://e.com/p~~q~~r"'), href);
+  const around = md("**see [x](https://e.com)** and [*y*](https://e.com)", "", reader());
+  ok("emphasis around a link still holds it",
+     around.includes('<strong>see <a href="https://e.com"'), around);
+  ok("and emphasis inside a link's text still shows", around.includes("><em>y</em></a>"), around);
+  ok("an underscore pair is italic", md("an _idea_ here", "", reader()) === "<p>an <em>idea</em> here</p>");
+  ok("a snake_case_word is not", md("a snake_case_word here", "", reader()) === "<p>a snake_case_word here</p>");
+  ok("nor __init__", !md("call __init__ now", "", reader()).includes("<em>"));
+}
+
+/* The heading rule of text.ts, which a section and a title use. */
+/* A label with a bracket in a diagram's legend is written escaped. */
+function brackets(){
+  const html = md("[a \\] b](x.md)", "", reader({ hasNote: () => true }));
+  ok("an escaped bracket in a link's text is a link, shown without its backslash",
+     html.includes('data-wl="x.md">a ] b</a>'), html);
+}
+
+/* The heading rule of text.ts, which a section and a title use; the id
+   is made from the same name, without the closing hashes. */
+function headingRule(){
+  ok("closing hashes are not shown, nor in the id", md("## Name ##", "", reader()) === '<h2 id="section-name">Name</h2>', md("## Name ##", "", reader()));
+  ok("a hash inside the name stays", md("# C# notes", "", reader()).includes(">C# notes</h1>"), md("# C# notes", "", reader()));
+  ok("a hash with no space is a paragraph", md("#tag", "", reader()) === "<p>#tag</p>");
+}
+
+function diagrams(){
+  const fence = "```mermaid\ngraph LR\n```";
+  ok("a diagram with nothing drawn for it says where it is",
+     md(fence, "", reader()).includes(`<p class="mermaid-note">${NOTE}</p>`));
+  ok("and one the reader has is drawn there",
+     md(`<!-- kbdd:begin id=g -->\n${fence}\n<!-- kbdd:end id=g -->`, "", reader({ graph: () => ({}) }))
+       .includes('<div class="diagram" data-graph="g"></div>'));
+  /* A view's id may be any letters (entities.ts), and the block written for it
+     carries that id: the reader finds it by the same rule the build writes it by. */
+  ok("a block whose id is not ASCII is drawn as its diagram",
+     md(`<!-- kbdd:begin id=вид-1 -->\n${fence}\n<!-- kbdd:end id=вид-1 -->`, "", reader({ graph: () => ({}) }))
+       .includes('<div class="diagram" data-graph="вид-1"></div>'));
+}
+
+function gone(){
+  const html = md("[a](notes/a.md)", "", reader({ gone: 'not "exported"' }));
+  ok("what a snapshot says of a missing note is text in its attribute",
+     html.includes('title="not &quot;exported&quot;"'), html);
+  const other = md("[a](neighbour:notes/a.md)", "", reader({ bases: { neighbour: null }, gone: 'not "exported"' }));
+  ok("and of a neighbour", other.includes('title="not &quot;exported&quot;"'), other);
+}
+
+/* A link into another base says where it leads in its title, in the words its
+   caller gives: the page's, which follow the switch. */
+function across(){
+  const src = "[a](open:x.md) [b](shut:x.md) [c](gone:x.md)";
+  const bases = { open: "/open", shut: null, gone: false };
+  for (const lang of ["en", "ru"] as const){
+    const say = sayer(lang);
+    const html = md(src, "", reader({ bases, say }));
+    ok(`${lang}: a link into an open base says it opens there`,
+       html.includes(`title="${say("markdown.open_in_base", { base: "open" })}"`), html);
+    ok(`${lang}: one into a closed base says where the note lives`,
+       html.includes(`title="${say("markdown.in_base", { base: "shut" })}"`), html);
+    ok(`${lang}: one into a base this machine has not says so`,
+       html.includes(`title="${say("markdown.in_base_absent", { base: "gone" })}"`), html);
+  }
+  ok("the two languages say it differently",
+     md(src, "", reader({ bases, say: sayer("en") })) !== md(src, "", reader({ bases, say: sayer("ru") })));
+  /* A base's name is the base's, and goes into an attribute. */
+  ok("a name is escaped inside the title",
+     md('[a](x:y.md)', "", reader({ bases: { x: null }, say: () => 'a "q"' })).includes('title="a &quot;q&quot;"'));
+}
+
+/* The world above is written out by hand; this is the one the page really
+   gives the parser, before boot tells it the base and after. */
+async function page(){
+  const { configureMarkdown, md: render, sectionAsked } = await import("../templates/js/markdown.ts");
+  const check = (when: string) => {
+    const html = render("[app](obsidian://open) [hack](javascript:void0)\n\n```mermaid\ngraph LR\n```", "", sayer("en"));
+    ok(`${when}: the reader opens an application's scheme`, html.includes('href="obsidian://open"'));
+    ok(`${when}: and not a script`, html.includes('<a class="wl dead">hack</a>'));
+    ok(`${when}: a diagram with nothing drawn says where it is`, html.includes(`<p class="mermaid-note">${sayer("en")("markdown.mermaid_note")}</p>`));
+  };
+  check("before boot");
+  configureMarkdown({ hasNote: () => false, hasFile: () => false, graph: () => null });
+  check("after boot");
+  /* The page names a note in its address the way the reader writes it there
+     (address.ts): a space is `%20`, and no plane rides along. */
+  configureMarkdown({ hasNote: (p: string) => p === "kb/a b.md", hasFile: () => false, graph: () => null });
+  const linked = render("[a](kb/a%20b.md#Part)", "", sayer("en"));
+  ok("a note's link carries the page's own address of it",
+     linked.includes('href="?note=kb%2Fa%20b.md#part" data-wl="kb/a b.md" data-at="part"'), linked);
+  ok("the place an address names is read by the same rule", sectionAsked("#The%20Part") === "the-part");
+  ok("and an address that names none names none", sectionAsked("") === undefined && sectionAsked("#") === undefined);
+}
+
+links();
+notes();
+headings();
+files();
+fences();
+emphasis();
+comments();
+frontMatter();
+brackets();
+headingRule();
+diagrams();
+gone();
+across();
+await page();
+report();

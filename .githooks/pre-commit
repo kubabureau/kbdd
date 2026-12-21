@@ -1,0 +1,23 @@
+#!/bin/sh
+# `kbdd check` as the guard of a commit, turned on the tool's own repository.
+#
+# `check` returns 1 on drift or on a link that leads nowhere «so it can guard a
+# commit» — that is the sentence at the top of `shell/cli.ts`, and this
+# repository guards its own commits the same way. Without it a rebuild is
+# forgotten: data changes, the artefact does not, and nothing says so until
+# somebody runs the command by hand.
+#
+# Fast on purpose: the browser suite waits for pre-push, because a guard
+# slower than the thought it interrupts gets turned off within a week. With
+# the typecheck and the unit suites it takes about forty seconds on a fast
+# machine.
+#
+# It reads the working tree, not the index, so a partial commit can pass while
+# committing something broken. Stashing to fix that costs more than it buys — a
+# stash can eat uncommitted work, and pre-push catches what this misses.
+set -e
+
+npm run lint
+npm run typecheck
+npm run test:unit
+npm run check

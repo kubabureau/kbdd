@@ -1,0 +1,54 @@
+# Who does what on a shift: the three roles and the procedures each one runs.
+#
+# The source of the diagram in README.md. Edit this file and run `kbdd build`;
+# the block in the note is written again.
+
+id: shift
+title: Who does what on a shift
+target_note: README.md
+direction: LR
+
+layers:
+  - id: roles
+    label: Roles
+    color: '5'
+  - id: procedures
+    label: Procedures
+    color: '1'
+
+nodes:
+  - id: lead
+    label: Shift lead
+    layer: roles
+    note: roles/shift-lead.md
+  - id: desk
+    label: Front desk
+    layer: roles
+    note: roles/front-desk.md
+  - id: bench
+    label: Repair bench
+    layer: roles
+    note: roles/repair-bench.md
+  - id: open-close
+    label: Opening and closing
+    layer: procedures
+    note: procedures/opening-and-closing.md
+  - id: lend
+    label: Lending a tool
+    layer: procedures
+    note: procedures/lending-a-tool.md
+  - id: check
+    label: Checking a returned tool
+    layer: procedures
+    note: procedures/checking-a-returned-tool.md
+  - id: briefing
+    label: Safety briefing
+    layer: procedures
+    note: procedures/safety-briefing.md
+
+edges:
+  - {from: lead, to: open-close, label: runs}
+  - {from: lead, to: briefing, label: gives}
+  - {from: desk, to: lend, label: runs}
+  - {from: desk, to: check, label: runs}
+  - {from: bench, to: check, label: takes damaged tools from}
