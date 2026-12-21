@@ -262,6 +262,17 @@ A live example is `.kbdd/data/schema/kbdd.yaml` and `entities/kbdd.yaml`: the mo
 
 In detail: [diagrams as data](kb/00-meta/diagrams-as-data.md) and [entities and views](kb/00-meta/entities-and-views.md).
 
+## How it is made
+
+kbdd is written with [Claude Code](https://claude.com/claude-code), an AI coding agent, and one person answers for it.
+
+- **The author decides, and the agent writes.** The author decides the architecture, the interfaces, the dependencies and the trade-offs, and reviews every change. The agent writes the code, the tests and the notes.
+- **The agent works under written rules.** [CLAUDE.md](CLAUDE.md) holds them, and a person who contributes follows the same file.
+- **Each decision is an ADR.** [The decisions](kb/02-decisions/decisions.md) give the context, the options that are not taken and why.
+- **A new rule gets a test, and a mutation proves the test.** The rule is broken in the code on purpose, and the test must turn red. A test that stays green asks the wrong question.
+- **The architecture is data, and a test checks it.** The module map names every module and every import, and `tests/architecture.test.ts` fails when the map and the code differ ([how the tool is built](kb/00-meta/architecture.md)).
+- **The public history starts at version 0.8.0.** The first commit of this repository is that release.
+
 ## Security
 
 kbdd runs on your machine with your rights, and its server has no password: [SECURITY.md](SECURITY.md) says what it guards against, what it leaves to you, and how to report a vulnerability in private.
