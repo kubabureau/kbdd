@@ -13,7 +13,7 @@
      the palette is what a layer means when it says `color: "4"`. */
   --c1:#a4553f; --c2:#a87038; --c3:#8d7d33; --c4:#3f6f52; --c5:#3f6a75; --c6:#6d4f80;
   /* Action states, a second line, a focus ring. */
-  --accent-strong:#345c44; --accent-press:#2a4b38; --accent-ink:#fffffe;
+  --accent-ink:#fffffe;
   --line-strong:#c6c6bf; --shadow-sm:0 1px 2px rgba(0,0,0,.06);
   --ring:0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
 }
@@ -23,7 +23,7 @@
     --accent:#7fb493; --accent-soft:#25322b; --shadow:0 8px 30px rgba(0,0,0,.45);
     --bad:#c9955c; --c-base:#c4a068;
     --c1:#d08b74; --c2:#d3a469; --c3:#c2b263; --c4:#7fb493; --c5:#79a8b6; --c6:#a98bc0;
-    --accent-strong:#96c7a9; --accent-press:#adcfbb; --accent-ink:#16171a;
+    --accent-ink:#16171a;
     --line-strong:#43454c; --shadow-sm:0 1px 2px rgba(0,0,0,.4);
   }
 }
@@ -32,7 +32,7 @@
   --accent:#7fb493; --accent-soft:#25322b; --shadow:0 8px 30px rgba(0,0,0,.45);
   --bad:#c9955c; --c-base:#c4a068;
   --c1:#d08b74; --c2:#d3a469; --c3:#c2b263; --c4:#7fb493; --c5:#79a8b6; --c6:#a98bc0;
-  --accent-strong:#96c7a9; --accent-press:#adcfbb; --accent-ink:#16171a;
+  --accent-ink:#16171a;
   --line-strong:#43454c; --shadow-sm:0 1px 2px rgba(0,0,0,.4);
 }
 
@@ -45,11 +45,9 @@
   --text-body:14.5px; --text-h3:12px; --text-h2:17px; --text-h1:25px;
   --leading-ui:1.6; --leading-prose:1.68;
 
-  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
-  --sp-7:48px; --sp-8:64px; --sp-9:96px; --sp-10:128px;
   --r-sm:6px; --r-md:9px; --r-lg:12px; --r-pill:999px;
 
-  --motion-fast:.12s; --motion-base:.18s; --motion-slow:.32s;
+  --motion-fast:.12s; --motion-base:.18s;
   --ease:cubic-bezier(.2,.6,.3,1);
   --measure:66ch;
 }
