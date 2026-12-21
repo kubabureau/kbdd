@@ -48,6 +48,13 @@ for (const lang of LANGS){
   ok(`no word in ${lang} cites an ADR`, citing.length === 0, citing.join(", "));
 }
 
+/* The tool knows which names are connected here, not where a base is: a link
+   into an unknown name is said in those words, not as a base missing from
+   the machine. */
+ok("a link into an unknown name is not called a base missing from this machine",
+   !/not on this machine/.test(sayer("en")("markdown.in_base_absent", { base: "x" }))
+   && !/нет на этой машине/.test(sayer("ru")("markdown.in_base_absent", { base: "x" })));
+
 ok("the two dictionaries name the same keys",
    JSON.stringify(Object.keys(en).sort()) === JSON.stringify(Object.keys(ru).sort()));
 ok("a parameter is put into the word", sayer("en")("connection_screen.connected", { n: 3 }).includes("3"));

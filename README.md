@@ -245,7 +245,7 @@ Infrastructure sits deeper than the application ring, not outside it: there are 
 | `serve/watch.ts` | the server's ears: the disk under every open base, the pages told when what they show changed |
 | `mcp.ts` | the base for an agent: evidence, refusals before a write and a rebuild after it |
 | `rpc.ts` | JSON-RPC 2.0 over a pipe: framing and replies, without a single piece of knowledge about bases |
-| `registry.ts` | which base was meant: a path, a connection name — and which base calls itself that, which is how a neighbour is resolved; and whether this machine writes into it |
+| `registry.ts` | which base was meant: a path, a connection word — and which base calls itself that, which is how a neighbour is resolved; and whether this machine writes into it |
 | `connections.ts` | what is connected on this machine and what that changes: list, connect, create, disconnect — as data, without printing |
 | `notes.ts` | writing a note: what a write must meet before the file changes — for the agent's write and the page's save — and the whole act with its rebuild |
 | `knowledge.ts` | what a base reads as knowledge and what that changes: editing the project's config as text, also as data |

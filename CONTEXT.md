@@ -54,7 +54,7 @@ A term names what the thing is or holds, not the technology behind it. It takes 
 | design token | A custom property in `templates/styles/tokens.css`, the one file that holds the values of the pages. `core/tokens.ts` reads the tokens, and `tests/tokens.test.ts` audits them. |
 | `kbdd check` | The command that says whether a base is consistent: links lead somewhere, notes carry what the base requires, built artefacts are in sync. The term is the command's whole name: bare "check" is also the typecheck and checking in general. The CLI verb and the MCP tool keep the name `check`. |
 | broken | A link that `kbdd check` could verify and that leads nowhere. |
-| unchecked | A link into a neighbour that is not on this machine; `kbdd check` cannot verify it, marks it `unchecked`, and does not fail on it (ADR-0008). |
+| unchecked | A link into a neighbour whose name no base connected here declares; `kbdd check` cannot verify it, marks it `unchecked`, and does not fail on it (ADR-0008). |
 | drift | A difference between a built artefact and the files it is built from. |
 | required part | What a base demands a note of a given type or status carry: a section or a label, declared under `required:` of `base.yaml` (ADR-0010). Bare "required" is also a required argument or field. |
 | section id | The machine name of a required section, declared as `id` beside `section:` under `required:`; a client finds the section by it in a base of any language. Links and anchors still go by the heading (ADR-0010). |

@@ -422,11 +422,11 @@ function bases(raw: unknown, where: string, machine = false): Record<string, str
        nothing. */
     if (said.includes("/") || said.startsWith("."))
       fail(`${where}: base '${name}' is '${said}', which is a path. Name the `
-           + "connection instead — where it is on this machine is the registry's "
-           + "answer, and the registry is the only file that may hold a path "
+           + "neighbour by the name it declares for itself — where it lies on this "
+           + "machine is the registry's answer, and the registry is the only file that may hold a path "
            + "(kbdd ADR-0006)");
     if (!NAME.test(said))
-      fail(`${where}: base '${name}' points at '${said}', which is not a connection name`);
+      fail(`${where}: base '${name}' points at '${said}', which is not a base name`);
     out[name] = said;
   }
   return out;
