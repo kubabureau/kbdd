@@ -1,6 +1,6 @@
 ---
 type: meta
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # Conventions
@@ -52,6 +52,8 @@ updated: YYYY-MM-DD
 ```
 
 `updated` is the day the note last changed. The bar of a page shows the newest one among its notes, so that an old file does not pass for a new one ([ADR-0018](../02-decisions/ADR-0018-a-snapshot-is-the-selection.md)).
+
+**One note writes no front matter: `README.md` at the repository's root.** GitHub and npm show this file as the face of the project, and they draw front matter as a table above the title. It takes the default type, `index`, and gives the bar no date.
 
 `status` of an ADR is one of `proposed`, `accepted`, `rejected` and `superseded`. A note of any type whose content is finished, with nothing that replaces it, gets `resolved`.
 

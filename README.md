@@ -1,9 +1,4 @@
----
-type: index
-updated: 2026-12-21
----
-
-# KBDD
+# kbdd
 
 A tool that keeps notes and their diagrams in agreement with one source of truth: the data is in YAML, and from it come mermaid blocks in the notes and an app for reading the base.
 

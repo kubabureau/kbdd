@@ -1,9 +1,9 @@
 ---
 type: index
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
-# KBDD — the tool's own base
+# kbdd — the tool's own base
 
 This base holds the decisions about how the tool is built, the rules by which the base is kept, and the notes on how the tool is used. It is the second corpus of the repository: the code lies one level up, and the notes lie here.
 

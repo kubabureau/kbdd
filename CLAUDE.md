@@ -1,9 +1,9 @@
 ---
 type: meta
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
-# KBDD — repository context
+# kbdd — repository context
 
 A tool that keeps notes and their diagrams in agreement with one source of truth. The repository holds two things, and they must not be confused: **the tool's code** — `core/`, `shell/`, `templates/` — and **its own base**, a second corpus, in `kb/`.
 
