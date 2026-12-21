@@ -44,6 +44,7 @@ A term names what the thing is or holds, not the technology behind it. It takes 
 | island | A plane that is not React and keeps its state out of React: the map, mounted into the page's React root (ADR-0015). |
 | reader | The panel of a page that shows one note: its tabs, its text, its source. Not the page, the person or a program that reads a file. |
 | person | The human who reads a page and acts in it. What the page keeps in the browser — the interface language, the text size, where the reader stands — is the person's choice. |
+| shell | One of the three ways into the tool: the CLI, the server (`kbdd serve`) and the MCP shell (`kbdd mcp`). A shell holds no rule of its own. The MCP shell is what an MCP client calls an MCP server: the README says "MCP server" to a person who uses the tool, and the base and the code say "MCP shell". Not the command-line shell a person types in. |
 | client | A program that consumes what kbdd gives out: an agent over MCP, a script over the CLI, a page that reads a payload it was not built with. |
 | hand | Whose act a change is: a person's, from the command line, a page or the connection screen, or an agent's, through the MCP tools. A few acts are refused to an agent's hand: lifting a read-only mark, and declaring or writing a hidden path or an instruction file of an agent (ADR-0012). `Hand` in `core/base.ts`. |
 | instruction file of an agent | A file an agent reads as its own instructions when it opens a project, such as `CLAUDE.md` or `AGENTS.md`; the list is `AGENT_INSTRUCTIONS` in `core/base.ts` (ADR-0012). |

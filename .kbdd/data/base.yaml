@@ -57,11 +57,14 @@ name: kbdd
 #
 # The root of the corpus is the tool's project itself, and the knowledge in it
 # lies in `kb/`. What is connected is the project, not a folder of notes
-# (ADR-0001).
+# (ADR-0001). The files at the root are declared so that `kbdd check` holds
+# their links: they point into `kb/` and at each other.
 knowledge:
   - kb
   - CLAUDE.md
   - README.md
+  - CONTRIBUTING.md
+  - SECURITY.md
 
 # No neighbours are declared, and this is a decision, not an omission: the
 # tool's base stands alone, and a link with an undeclared base name goes red
