@@ -10,6 +10,12 @@ Every version has exactly one section `### Bases`. It tells an installer, which 
 
 The other sections (`Added`, `Changed`, `Fixed`, `Removed`) are for people and have no fixed form.
 
+## [Unreleased]
+
+### Bases
+
+- **eased:** on a file system that tells Unicode normal forms apart, as Linux's do, `kbdd check` finds a file that a link names in another normal form than the disk holds; it reported such a link as broken.
+
 ## [0.8.0] - 2026-12-22
 
 ### Bases
