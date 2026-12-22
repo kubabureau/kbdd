@@ -18,6 +18,15 @@ export function zoomAt(s: Pick<MapState, "dom" | "view">, cx: number, cy: number
   view.k = k;
 }
 
+/* What the fit keeps clear of the screen on every side. A base's area on an
+   atlas is drawn to the very padding the fit takes around the nodes (`PAD`,
+   render.ts), so fitted to that box alone its border lies on the edge of the
+   window and is cut. One margin for every map, not one for an atlas: a rule
+   with a condition is two fits to keep in step. */
+const MARGIN = 20;
+
+/* All of the map, in the part of the stage a person can see and reach: below
+   the bar, and beside the reader when it stands at the edge. */
 export function fit(s: Pick<MapState, "dom" | "graph" | "host" | "lines" | "mini" | "view" | "areas">): void {
   const { nodes } = s.graph;
   if (!nodes.length) return;
@@ -31,11 +40,16 @@ export function fit(s: Pick<MapState, "dom" | "graph" | "host" | "lines" | "mini
      cannot be caught by the band — and an arranged layout puts nodes there.
      Fitting into the strip that is actually reachable costs a little zoom and
      no node. */
-  const top = Math.max(0, s.host.inset() - r.top) + 8;
-  const w = r.width || 1200, h = (r.height || 800) - top;
+  const top = Math.max(0, s.host.inset() - r.top) + 8 + MARGIN;
+  /* The stage runs under the reader as it runs under the bar, and what is
+     fitted there is not seen. The reader's share is the page's to say, and the
+     page says it in CSS, where it also sees that the share leaves room: at the
+     edge the reader takes at most about half, and on a narrow screen none. */
+  const taken = s.dom.taken.getBoundingClientRect().width;
+  const w = (r.width || 1200) - taken - MARGIN * 2, h = (r.height || 800) - top - MARGIN;
   const { view } = s;
   view.k = Math.min(w / (maxX - minX), h / (maxY - minY), 2.2);
-  view.x = w / 2 - ((minX + maxX) / 2) * view.k;
+  view.x = MARGIN + w / 2 - ((minX + maxX) / 2) * view.k;
   view.y = top + h / 2 - ((minY + maxY) / 2) * view.k;
   position(s);
 }

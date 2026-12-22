@@ -8,16 +8,17 @@
  */
 import "./machine-guard.ts";
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { request as httpRequest } from "node:http";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 
 import { madeRegistry } from "../shell/connections.ts";
 import { BASE_FILE, KBDD, MAP_LAYOUT } from "../shell/paths.ts";
 import { sayer } from "../core/words/index.ts";
-import { ok, report, ROOT, temporary } from "./harness.ts";
+import { freePort, ok, report, ROOT, temporary } from "./harness.ts";
 
-const PORT = 4397;
+const PORT = await freePort();
 const URL_ = `http://127.0.0.1:${PORT}`;
 
 /* A machine of the test's own: the registry, the ceiling of the walk, and a
@@ -201,6 +202,79 @@ ok("and replaced whole, not written over", statSync(layoutAt).ino !== layoutBefo
   const listed = await (await fetch(`${URL_}/bases`)).json() as { ceiling: string; home: string };
   ok("the screen is told the ceiling as the ceiling", listed.ceiling === ceiling, listed.ceiling);
   ok("and the home directory as the home directory", listed.home === homedir(), listed.home);
+}
+
+/* An image a note shows is a file of the project, and the page of an open
+   base asks the server for it. The server hands out an image inside the base
+   and nothing else: not another kind of file, not a path that leaves the
+   base by its spelling or through a link, and not a base that is closed. An
+   SVG is a document when opened by its address, so it is answered in a
+   sandbox, and no file is another site's to show. */
+{
+  const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64");
+  mkdirSync(join(inside, "docs", "images"), { recursive: true });
+  writeFileSync(join(inside, "docs", "images", "a b.png"), PNG);
+  writeFileSync(join(inside, "docs", "UPPER.PNG"), PNG);
+  writeFileSync(join(inside, "docs", "drawing.svg"), "<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script></svg>");
+  writeFileSync(join(inside, "docs", "secret.txt"), "not an image");
+  mkdirSync(join(inside, "docs", "folder.png"));
+  writeFileSync(join(above, "outside.png"), PNG);
+  symlinkSync(join(above, "outside.png"), join(inside, "docs", "link.png"));
+  const got = async (path: string, init: RequestInit = {}) => {
+    const answer = await fetch(`${URL_}${path}`, init);
+    return { status: answer.status, type: answer.headers.get("content-type"), headers: answer.headers,
+             bytes: Buffer.from(await answer.arrayBuffer()) };
+  };
+  /* The path as written, with no client to tidy it: `fetch` resolves `..`
+     before it sends. */
+  const raw = (path: string) => new Promise<number>((done, fail) => {
+    httpRequest({ host: "127.0.0.1", port: PORT, path, method: "GET" }, (answer) => {
+      answer.resume();
+      done(answer.statusCode ?? 0);
+    }).on("error", fail).end();
+  });
+
+  const shown = await got("/project/file/docs/images/a%20b.png");
+  ok("an image of the project is answered as the image it is",
+     shown.status === 200 && shown.type === "image/png" && shown.bytes.equals(PNG), `${shown.status} ${shown.type}`);
+  ok("whatever case its extension is written in", (await got("/project/file/docs/UPPER.PNG")).type === "image/png");
+  const drawn = await got("/project/file/docs/drawing.svg");
+  ok("an SVG is answered as one", drawn.status === 200 && drawn.type === "image/svg+xml", `${drawn.status} ${drawn.type}`);
+  for (const [answer, name] of [[shown, "an image"], [drawn, "an SVG"]] as const){
+    ok(`${name} opened by its address runs nothing: it is answered in a sandbox`,
+       /(^|;\s*)sandbox(;|$)/.test(answer.headers.get("content-security-policy") ?? "")
+       && (answer.headers.get("content-security-policy") ?? "").includes("default-src 'none'"),
+       String(answer.headers.get("content-security-policy")));
+    ok(`${name} is read as the type it is answered with`, answer.headers.get("x-content-type-options") === "nosniff");
+    ok(`${name} is not another site's to show`, answer.headers.get("cross-origin-resource-policy") === "same-origin");
+  }
+  for (const [what, path] of [["a file that is no image", "/project/file/docs/secret.txt"],
+                              ["a note", "/project/file/kb/a.md"],
+                              ["the base's own declaration", `/project/file/${KBDD}/data/base.yaml`],
+                              ["an image that is not there", "/project/file/docs/gone.png"],
+                              ["a folder named like an image", "/project/file/docs/folder.png"],
+                              ["an image behind a link out of the base", "/project/file/docs/link.png"],
+                              ["a path that climbs out in one encoded name", "/project/file/..%2F..%2Felsewhere%2Foutside.png"],
+                              ["a path that climbs out in encoded dots", "/project/file/%2E%2E/%2E%2E/elsewhere/outside.png"],
+                              ["an absolute path in an encoded name", `/project/file/${encodeURIComponent(join(above, "outside.png"))}`],
+                              ["a name that is no encoding", "/project/file/docs/%E0%A4%A.png"],
+                              ["no path at all", "/project/file"],
+                              ["a base that is not there", "/nobody/file/docs/images/a%20b.png"]] as const){
+    const refused = await got(path);
+    ok(`${what} is not handed out`, refused.status === 404 && !refused.bytes.equals(PNG), `${refused.status} ${path}`);
+  }
+  ok("nor a path that climbs out as it is written",
+     await raw("/project/file/../../elsewhere/outside.png") === 404 && await raw("/project/file/docs/../../../elsewhere/outside.png") === 404);
+  ok("an image is only read: another method finds no page",
+     (await got("/project/file/docs/images/a%20b.png", { method: "POST" })).status === 404
+     && (await got("/project/file/docs/images/a%20b.png", { method: "DELETE" })).status === 404);
+  /* A page of the base is told where its files answer. */
+  const page = await (await fetch(`${URL_}/project`)).text();
+  ok("the page of a base is told where the project's files answer", page.includes('"filesAt":"/project/file/"'),
+     page.slice(page.indexOf('"filesAt"'), page.indexOf('"filesAt"') + 60));
+  await act({ do: "close", name: "project" });
+  ok("and a closed base hands out nothing", (await got("/project/file/docs/images/a%20b.png")).status === 404);
+  await act({ do: "open", name: "project" });
 }
 
 /* The routes are a table, and what is not in it finds no page: a method the

@@ -56,7 +56,12 @@ export function makeDom(el: HTMLElement, toolbar: HTMLElement, corner: HTMLEleme
   nodes.setAttribute("aria-multiselectable", "true");
   scene.append(hulls, edges, nodes);
   svg.append(glows, scene, band);
-  stage.appendChild(svg);
+  /* Nothing to see: the stylesheet makes it as wide as the page's
+     `--plane-free-right`, the room the reader takes at the edge, and the fit
+     reads that width. A custom property is a formula until something is laid
+     out by it, so the map lays out this. */
+  const taken = document.createElement("div"); taken.id = "stage-free";
+  stage.append(svg, taken);
   el.appendChild(stage);
 
   const mini = svgEl("svg", "mini");
@@ -76,6 +81,6 @@ export function makeDom(el: HTMLElement, toolbar: HTMLElement, corner: HTMLEleme
   const tools: HTMLElement[] = [count, sel, ...(exportBtn ? [exportBtn] : []), fit, reset];
   toolbar.append(...tools);
 
-  return { stage, svg, scene, glows, hulls, edges, nodes, band, mini, minidots, miniframe,
+  return { stage, svg, taken, scene, glows, hulls, edges, nodes, band, mini, minidots, miniframe,
            count, sel, exportBtn, fit, reset, tools };
 }

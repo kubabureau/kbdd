@@ -254,8 +254,12 @@ export function snapshotOf(payload: Payload, ids: Iterable<string>,
     if (Array.isArray(at) && at.length === 2 && at.every(Number.isFinite))
       placed[id] = [Math.round(at[0]), Math.round(at[1])];
   }
+  /* Sent alone: the files of the project stay behind, so the snapshot is told
+     no place they answer at, whatever the page it is cut from was told. */
+  const sent = { ...payload };
+  delete sent.filesAt;
   return {
-    ...payload,
+    ...sent,
     language,
     generated: updated.length ? updated.reduce((a, b) => (a > b ? a : b)) : "—",
     groups: Object.fromEntries(Object.entries(payload.groups).filter(([type]) => present.has(type))),

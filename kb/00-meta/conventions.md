@@ -125,6 +125,8 @@ A link is **an ordinary markdown link to a `.md` file, relative to the note it i
 
 A relative link has a cost: **a note that moves breaks every link to it.** So the targets are checked: `kbdd check` is red for a link that leads nowhere. A note may move, with the links to it rewritten in the same commit.
 
+A link may name a section, `[the rule](conventions.md#links)`: the heading in lower case, with `-` for each space. The check follows it there: a link to a heading that the note does not have is broken too, so a heading is renamed with the links to it ([ADR-0025](../02-decisions/ADR-0025-a-link-names-its-section.md)).
+
 A base that links into another base declares it under `bases:` of its `base.yaml`, as `word: name`: on the left, the word that the base's prose writes; on the right, the name that the neighbour declares for itself. A link writes the word and a path from the neighbour's root, such as `handbook:contracts/example.md` ([ADR-0007](../02-decisions/ADR-0007-links-across-bases.md)).
 
 **This base declares no neighbour.** Its `base.yaml` has no `bases:`, so a link with the prefix of another base, such as `other:notes/example.md`, fails `kbdd check` as broken ([ADR-0007](../02-decisions/ADR-0007-links-across-bases.md)). This is a decision of this base, not an omission. The tool's base stands alone: a clone of the repository is complete, and a link into a base that a reader of the repository cannot open does not get in unnoticed.

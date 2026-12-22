@@ -107,6 +107,15 @@ export interface Payload {
   notes: Note[];
   /* An exported selection: a dead link means «not exported», not «broken». */
   snapshot?: boolean;
+  /* Where a file of the project answers from this page: a path from the base's
+     root, written after it, is the address an image of a note loads from. Said
+     by whoever makes the page, because it is a fact about where the page
+     stands: the server's route for a page it serves, the way up to the root for
+     `kb.html`, which lies inside the base. Left out where the page has no way
+     to the files: a snapshot is sent alone, and the atlas shows notes of
+     several bases. It needs no version bump: a page that does not know it
+     shows an image's alt. */
+  filesAt?: string;
   /* A base this machine connected read-only: the page shows no way to edit it,
      and keeps an arranged map in the browser (ADR-0012). It needs no
      version bump: an old page ignores it, and the server refuses its writes. */

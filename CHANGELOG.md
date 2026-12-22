@@ -10,6 +10,29 @@ Every version has exactly one section `### Bases`. It tells an installer, which 
 
 The other sections (`Added`, `Changed`, `Fixed`, `Removed`) are for people and have no fixed form.
 
+## [Unreleased]
+
+### Bases
+
+- **red:** a link that names a section is checked to the section: `[x](note.md#heading)`, and `[x](#heading)` for the note itself, is a broken link when the note has no heading the reader finds by that name ([ADR-0025](kb/02-decisions/ADR-0025-a-link-names-its-section.md)). `kbdd check` printed nothing for it, and the reader opened the note at its top. Migration: run `kbdd check`; for each line under which it says "a section its note does not have", write the link's section as the heading reads (lower case, spaces as `-`, punctuation dropped; a second heading alike is `name-1`), or put the heading back. A section named by an HTML anchor (`<a name="x">`) is not a heading: link to the heading above it, or to the note alone.
+- **red:** a link whose text is an image, such as a badge `[![alt](badge.svg)](note.md)`, is read as a link to its target; it was read as a link to the picture. A base in which such a link leads to a note that is not there fails `kbdd check`. Migration: run `kbdd check` and correct the target of each link it names, or write the note.
+- **eased:** an image, `![alt](src)`, is not a link: `kbdd check` asks nothing of its source, and the map draws no edge for it. A base that failed for `![alt](missing.md)` passes ([ADR-0026](kb/02-decisions/ADR-0026-the-reader-shows-images.md)).
+- **eased:** a heading that ends in an id of its own, `## Name {#id}`, is read with the id apart from its name: a required section under such a heading is found, and a link to `#id` leads to it. The id was read as part of the heading's text.
+
+### Added
+
+- The reader shows the images a note names, `![alt](src)`, and a badge, an image inside a link: from the web (`http:`, `https:`), from the note itself (`data:image/`) and from a file of the project, found from the note as a link is. Any other source shows the image's alt. The reader showed `!` and a link.
+- The server hands the page of an open base the project's images at `/<base>/file/<path>`: image files inside the base, and nothing else. `kb.html` loads them from the folder around it.
+- The MCP tool `check`, and the `check` in the answer of `save_note`, carry `no_section`: the pairs of `broken` whose note is there and lacks only the section the link names. `save_note` and a save on the page refuse a note with such a link, as they refuse a link to a note that is not there.
+
+### Fixed
+
+- "Fit" on the map fits it into the part of the window that shows: beside the reader when a note is open at the edge, not under it. It keeps a margin on every side, so on the atlas the border of a base's area is not cut by the edge of the window.
+
+### Changed
+
+- A page asks the web for an image that a note names there, when that note is read. A built page still asks the network for nothing of its own, and `SECURITY.md` says which request is left.
+
 ## [0.9.0] - 2026-12-22
 
 ### Bases

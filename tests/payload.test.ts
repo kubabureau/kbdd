@@ -534,6 +534,10 @@ function snapshotting(){
      JSON.stringify(Object.keys(snap.groups)) === '["meta"]', JSON.stringify(snap.groups));
   ok("and its date is that of what it holds", snap.generated === "2026-01-02", snap.generated);
   ok("an id nobody has is not a note", snapshotOf(whole, ["a", "nobody"], {}, "en").notes.length === 1);
+  /* A snapshot is sent alone, and the files of the project stay behind: cut
+     from a page that knew where they answer, it is told nothing of it. */
+  ok("a snapshot is told no place the project's files answer at",
+     !("filesAt" in snapshotOf({ ...whole, filesAt: "/base/file/" }, ["a"], {}, "en")));
 
   /* The drawing inside a note goes with it, and a drawing of a note left out
      does not. This base draws one. */

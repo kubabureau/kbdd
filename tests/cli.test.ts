@@ -13,13 +13,13 @@
  */
 import "./machine-guard.ts";
 import { execFileSync, spawn } from "node:child_process";
-import { createServer } from "node:net";
+import { type AddressInfo, createServer } from "node:net";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
 import { listing as listed } from "../shell/connections.ts";
-import { childFailure, ok, report, ROOT, temporary } from "./harness.ts";
+import { childFailure, freePort, ok, report, ROOT, temporary } from "./harness.ts";
 
 const CLI = join(ROOT, "shell/cli.ts");
 /* A base to work on, and — for `serve` — a registry to hold. They are not the
@@ -90,7 +90,7 @@ function verbs(){
 }
 
 async function longRunning(){
-  const up = await started(["serve", MACHINE, "--port", "4399"]);
+  const up = await started(["serve", MACHINE, "--port", String(await freePort())]);
   ok("`serve` does not mistake its own verb for the base it was given",
      !up.out.includes("not a base"), up.out.slice(0, 300));
   ok("and gets far enough to say where it answers",
@@ -130,12 +130,13 @@ async function longRunning(){
   }
   /* A port somebody else holds: node's unhandled `EADDRINUSE` is a crash of
      twenty lines, and the person needs one, with the way out. */
-  const holder = createServer().listen(4397, "127.0.0.1");
+  const holder = createServer().listen(0, "127.0.0.1");
   await new Promise((done) => holder.once("listening", done));
-  const taken = await exited(["--port", "4397"]);
+  const held = (holder.address() as AddressInfo).port;
+  const taken = await exited(["--port", String(held)]);
   holder.close();
   ok("`serve` on a port in use says so in one line, with 2",
-     taken.code === 2 && taken.out.includes("port 4397") && taken.out.includes("--port")
+     taken.code === 2 && taken.out.includes(`port ${held}`) && taken.out.includes("--port")
      && !taken.out.includes("    at "), `${taken.code}: ${taken.out.slice(0, 400)}`);
   /* And the last port is still one: the refusal starts past it, not on it. */
   const top = await started(["serve", MACHINE, "--port", "65535"]);
@@ -201,6 +202,30 @@ function language(){
   const regional = said(["check", made("language: en-GB\n")]);
   ok("a base that declares a region of English is told to declare ru",
      regional.out.includes("most notes are in ru, and the base declares en-GB. Declare `language: ru`"), regional.out);
+}
+
+/* A link that names a section its note does not have is a broken link, and
+ * the report says which kind: the file it names is there, so the bare line
+ * reads as a mistake of the tool's until the sentence under it says what is
+ * missing. */
+function sectionsOfLinks(){
+  const made = (link: string) => {
+    const root = temporary("kbdd-sections-");
+    mkdirSync(join(root, ".kbdd/data"), { recursive: true });
+    writeFileSync(join(root, ".kbdd/data/base.yaml"), "name: with-sections\nknowledge: [kb]\n", "utf8");
+    mkdirSync(join(root, "kb"));
+    writeFileSync(join(root, "kb/a.md"), `# A\n\n[b](${link}) [gone](missing.md)\n`, "utf8");
+    writeFileSync(join(root, "kb/b.md"), "# B\n\n## The Part\n", "utf8");
+    return root;
+  };
+  const lost = said(["check", made("b.md#no-such-heading")]);
+  ok("a link to a section its note does not have turns the base red", lost.code === 1 && lost.out.includes("2 broken"), lost.out);
+  ok("its line is the line of any broken link", /^ DRIFT kb\/a\.md -> b\.md#no-such-heading$/m.test(lost.out), lost.out);
+  ok("and a sentence says the note is there and the section is not",
+     lost.out.includes("       1 of these names a section its note does not have: the note is there, the heading is not\n"), lost.out);
+  const found = said(["check", made("b.md#the-part")]);
+  ok("a link to a section that is there is not reported, and the sentence is not said",
+     found.out.includes("1 broken") && !found.out.includes("b.md#") && !found.out.includes("a section its note"), found.out);
 }
 
 /* A link that leads out of the base is not read, and `kbdd check` says so. A base
@@ -854,6 +879,10 @@ function wholePageOnly(){
   const taken = said(["spa", root]);
   ok("spa writes kb.html and nothing else",
      taken.code === 0 && readdirSync(join(root, ".kbdd")).sort().join() === "data,kb.html", taken.out);
+  /* The page shows the images its notes name from the project's files, and
+     it lies one folder down from the base's root. */
+  ok("and the page is told where the project's files are from it",
+     readFileSync(join(root, ".kbdd/kb.html"), "utf8").includes('"filesAt":"../"'));
 
   /* `.kbdd/kb.html` is ignored by git, but a committed link is checked out all
      the same. Written through, it would replace whatever file it leads to with
@@ -1025,6 +1054,7 @@ verbs();
 unreadableRegistry();
 speaks();
 language();
+sectionsOfLinks();
 linksOut();
 dataLinksOut();
 staleReadings();

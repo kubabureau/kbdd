@@ -1,6 +1,6 @@
 ---
 type: map
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # How the tool is built
@@ -325,6 +325,7 @@ flowchart LR
     shell_read_base -- "imports" --> core_graph
     shell_read_base -- "imports" --> core_measures
     shell_read_base -- "imports" --> core_links
+    shell_read_base -- "imports" --> core_markdown
     shell_read_base -- "imports" --> core_refusal
     shell_read_base -- "imports" --> core_payload
     shell_read_base -- "imports" --> core_spa

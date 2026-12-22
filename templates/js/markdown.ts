@@ -13,12 +13,18 @@ import { queryOf } from "../page/address.ts";
    scheme a note links to but the one that runs code. */
 let world: Pick<World, "hasNote" | "hasFile" | "graph" | "bases"> = NOWHERE;
 let snapshot = false;
+/* Where the project's files answer from this page, as the build that made the
+   page says it (`filesAt`, core/payload.ts); null for a page with no way to
+   them. */
+let filesAt: string | null = null;
 
 /* What boot knows about the base. The rest of the world is the page's own. */
-type Told = Pick<World, "hasNote" | "hasFile" | "graph"> & Partial<Pick<World, "bases">> & { snapshot?: boolean };
+type Told = Pick<World, "hasNote" | "hasFile" | "graph"> & Partial<Pick<World, "bases">>
+  & { snapshot?: boolean; filesAt?: string | null };
 
 export function configureMarkdown(opts: Told){
   snapshot = opts.snapshot ?? false;
+  filesAt = opts.filesAt ?? null;
   world = { hasNote: opts.hasNote, hasFile: opts.hasFile, graph: opts.graph, bases: opts.bases ?? {} };
 }
 
@@ -27,6 +33,13 @@ export function configureMarkdown(opts: Told){
    the plane that stood when the note was drawn is not the link's to keep. */
 const noteHref = (path: string) => queryOf({ note: path, plane: null });
 
+/* The address an image of the project loads from: the path under where the
+   files answer, each name encoded once and the slashes kept. A file is asked
+   for by a path, from a server and from a folder alike, and an encoded slash
+   is a name with a slash in it to both. */
+const fileSrc = (path: string) =>
+  (filesAt === null ? null : filesAt + path.split("/").map(encodeURIComponent).join("/"));
+
 /* The place a page's address names after `#`, read by the rule a link's
    section is read by; undefined for none. */
 export const sectionAsked = (hash: string): string | undefined => sectionOf(hash.replace(/^#/, "")) || undefined;
@@ -34,5 +47,5 @@ export const sectionAsked = (hash: string): string | undefined => sectionOf(hash
 /* The words come with each call, from the caller's `t`, so a note parsed after
    the language changed speaks the new one. */
 export const md = (src: string, base: string, t: Say) =>
-  parse(src, base, { ...world, schemes: null, say: t, mermaidNote: t("markdown.mermaid_note"), noteHref,
+  parse(src, base, { ...world, fileSrc, schemes: null, say: t, mermaidNote: t("markdown.mermaid_note"), noteHref,
                      gone: snapshot ? t("markdown.not_exported") : null });

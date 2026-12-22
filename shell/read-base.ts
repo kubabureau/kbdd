@@ -16,7 +16,8 @@ import { composePayload } from "../core/compose.ts";
 import { parseDomain, project } from "../core/entities.ts";
 import { type Graph, parseGraph } from "../core/graph.ts";
 import { type Measure, parseMeasure } from "../core/measures.ts";
-import { type LinkTarget, noteLinks, noteTargets, undeclaredTargets } from "../core/links.ts";
+import { type LinkTarget, noteLinks, noteTargets, placeTargets, undeclaredTargets } from "../core/links.ts";
+import { places, sectionOf } from "../core/markdown.ts";
 import { Refused } from "../core/refusal.ts";
 import { type Unmet, unmet } from "../core/required.ts";
 import type { Address, AtlasPayload, Note, Payload } from "../core/payload.ts";
@@ -407,11 +408,46 @@ export function linkLookup(registry: string, root: string, bases: Record<string,
   };
 }
 
+/* The text of a note of this base by its path from the root, and null for a
+   path that is no note of it: a section is looked for only in what the base
+   declares as knowledge, because nothing else is read (ADR-0001). */
+export type NoteText = (path: string) => string | null;
+
+/* The notes at hand, by path. Under the NFC form of the path, as the disk's
+   names are compared (`spelled`): a name typed on one system and saved on
+   another is the same name. */
+const among = (notes: Pick<Note, "path" | "body">[]): NoteText => {
+  const by = new Map(notes.map((n) => [n.path.normalize("NFC"), n.body]));
+  return (path) => by.get(path.normalize("NFC")) ?? null;
+};
+
+/* A link that names a section is asked one thing more: whether the note it
+   leads to has a heading the reader finds by that name (`places`,
+   core/markdown.ts). A heading renamed is a note moved in small: every link to
+   it still opens the note and lands at its top, and nothing says so. Such a
+   link is in `broken`, so every shell counts it red without knowing the kind,
+   and in `noSection` too, for a shell to say that the note is there and the
+   heading is not. Headings are the only names a section has: a required
+   section's `id` is no anchor (ADR-0010).
+
+   `textOf` gives the text of the note a section is looked for in. The whole
+   base at a check; at a save, where `notes` is the one note being written,
+   the caller reads the others from disk. */
 export function dangling(registry: string, root: string, notes: Pick<Note, "path" | "body">[],
-                         bases: Record<string, string> = {}){
+                         bases: Record<string, string> = {}, textOf: NoteText = among(notes)){
   const broken: [string, string][] = [];
+  const noSection: [string, string][] = [];
   const unchecked: Unchecked[] = [];
   const lookup = linkLookup(registry, root, bases);
+  /* Walked once per note that a link names a section of, not once per link. */
+  const placesSeen = new Map<string, Set<string> | null>();
+  const placesOf = (path: string) => {
+    if (!placesSeen.has(path)){
+      const text = textOf(path);
+      placesSeen.set(path, text === null ? null : places(text));
+    }
+    return placesSeen.get(path) ?? null;
+  };
   /* Why it did not resolve, asked in the same place and cached the same way.
      Three sentences, not two. «Nobody answers to that name» and «two bases do»
      are the pair ADR-0008 names; the third is «I could not ask everybody»
@@ -450,9 +486,21 @@ export function dangling(registry: string, root: string, notes: Pick<Note, "path
       /* Only a neighbour can be missing, and that is the branch above. */
       if (!exists) broken.push([note.path, link.target]);
     }
+    for (const link of placeTargets(note.path, note.body)){
+      /* A fragment that names nothing by the heading rule (`#`, or marks
+         alone) opens the note, as the reader takes it. A path that is no note
+         here is the existence test's to report, above, or a file that is not
+         read. */
+      const section = sectionOf(link.fragment);
+      const there = section && link.resolved !== null ? placesOf(link.resolved) : null;
+      if (there && !there.has(section)){
+        broken.push([note.path, link.target]);
+        noSection.push([note.path, link.target]);
+      }
+    }
   }
   const by = <T>(k: (x: T) => string) => (a: T, b: T) => (k(a) < k(b) ? -1 : 1);
-  return { broken: broken.sort(by(String)),
+  return { broken: broken.sort(by(String)), noSection: noSection.sort(by(String)),
            unchecked: unchecked.sort(by((u) => `${u.note}\n${u.target}`)) };
 }
 

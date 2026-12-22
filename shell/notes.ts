@@ -87,7 +87,8 @@ export function admit(registry: string, root: string, path: string, text: string
   /* What the note becomes, links and files of the project as the build would
      sort them: the page is told the files from this. The note itself is
      one of the notes, written or not yet. */
-  const sorted = linksSorted(root, base.bases, new Set([...knowledgeFiles(root, base.knowledge).files, path]));
+  const isNote = new Set([...knowledgeFiles(root, base.knowledge).files, path]);
+  const sorted = linksSorted(root, base.bases, isNote);
   let becomes: Note;
   try {
     [becomes] = readNotes([{ path, text }],
@@ -95,7 +96,11 @@ export function admit(registry: string, root: string, path: string, text: string
                             default: base.default }, sorted.linksOf, sorted.filesOf);
   } catch (err){ fail(String((err as Error).message || err)); }
 
-  const { broken, unchecked } = dangling(registry, root, [{ path, body: text }], base.bases);
+  /* A section a link names is looked for in the note it leads to: in the text
+     being written for the note itself, and on disk for another note of the
+     base. */
+  const textOf = (at: string) => (at === path ? text : isNote.has(at) ? readText(join(root, at)).text : null);
+  const { broken, unchecked } = dangling(registry, root, [{ path, body: text }], base.bases, textOf);
   if (broken.length)
     throw new Refused("broken-links", { targets: broken.map(([, target]) => target).join(", ") },
                       `this note names ${broken.length} target(s) that are not there: `

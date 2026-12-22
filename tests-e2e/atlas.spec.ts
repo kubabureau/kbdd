@@ -40,6 +40,53 @@ test.describe("the fixture's atlas", () => {
     await expect(page.locator("#hulls .hull")).toHaveCount(expected.length);
   });
 
+  /* A base's area is drawn to the very padding the fit takes around the
+     nodes, so fitted to the window's edge its border lies on that edge and is
+     cut. Fit leaves each area whole: clear of the edges, of the bar above, and
+     of the reader when a note is open beside the map. */
+  test("Fit leaves every base's area whole, clear of the window's edges and of the reader", async ({ page }) => {
+    const seen = () => page.evaluate(() => ({
+      hulls: [...document.querySelectorAll("#hulls .hull")].map((h) => {
+        const r = h.getBoundingClientRect();
+        return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+      }),
+      bar: document.querySelector("#bar")!.getBoundingClientRect().bottom,
+      edge: document.querySelector("#reader")!.getBoundingClientRect().left,
+      width: innerWidth, height: innerHeight,
+    }));
+    await page.locator("#btn-fit").click();
+    const whole = await seen();
+    expect(whole.hulls.length).toBeGreaterThan(1);
+    for (const hull of whole.hulls){
+      expect(hull.left).toBeGreaterThanOrEqual(12);
+      expect(hull.right).toBeLessThanOrEqual(whole.width - 12);
+      expect(hull.top).toBeGreaterThanOrEqual(whole.bar + 12);
+      expect(hull.bottom).toBeLessThanOrEqual(whole.height - 12);
+    }
+    /* In a low window the height is what binds, and the same room is kept
+       above and below. */
+    await page.setViewportSize({ width: 1440, height: 420 });
+    await page.locator("#btn-fit").click();
+    const low = await seen();
+    expect(Math.max(...low.hulls.map((h) => h.right)) - Math.min(...low.hulls.map((h) => h.left))).toBeLessThan(low.width - 200);
+    for (const hull of low.hulls){
+      expect(hull.top).toBeGreaterThanOrEqual(low.bar + 12);
+      expect(hull.bottom).toBeLessThanOrEqual(low.height - 12);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    await page.evaluate(() => window.__kbdd.open(window.__kbdd.NODES[0].id, false));
+    await expect(page.locator("#reader")).toHaveClass(/open/);
+    await page.locator("#reader").evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+    await page.locator("#btn-fit").click();
+    const beside = await seen();
+    expect(beside.edge).toBeLessThan(beside.width - 100);
+    for (const hull of beside.hulls){
+      expect(hull.left).toBeGreaterThanOrEqual(12);
+      expect(hull.right).toBeLessThanOrEqual(beside.edge - 12);
+    }
+  });
+
   /* No test here that the areas may not overlap. That is true of the
      arrangement the composer derives and false of the one a person makes: the
      atlas is arranged by hand, and such a test would forbid it. The property is
