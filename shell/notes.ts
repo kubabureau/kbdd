@@ -145,8 +145,8 @@ export async function save(registry: string, root: string, path: string, text: s
     notices.push(why.kind === "unreadable"
       ? `it links into '${near}', and whether that base is on this machine cannot be `
         + `told: ${why.unreadable.length} connected base(s) could not be read`
-      : `it links into '${near}', which is not on this machine: those links `
-        + "are written but not checked");
+      : `it links into '${near}', and no base connected here declares that name: `
+        + "those links are written but not checked");
   }
 
   /* The note is on disk by now, so a rebuild that fails — for a reason anywhere

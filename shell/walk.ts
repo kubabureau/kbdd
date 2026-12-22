@@ -66,26 +66,33 @@ export function readText(file: string): { text: string; utf8: boolean } {
  * reports the link broken, and the map, which keys notes by their names, draws
  * no edge for it. So every segment is asked of its folder's listing. Unicode
  * normal forms are not told apart: a name typed on one system and saved on
- * another differs in them and is the same name. One listing is read once per
- * folder per `spelled` made, because a check asks this of every link. */
+ * another differs in them and is the same name.
+ *
+ * The walk goes on by the name the listing holds, not by the one the link
+ * writes. A file system that tells normal forms apart, as Linux's do, opens a
+ * folder only under its own form, and asked for the path as the link writes it,
+ * it says that nothing is there. One listing is read once per folder per
+ * `spelled` made, because a check asks this of every link. */
 export function spelled(): (root: string, rel: string) => boolean {
-  const listings = new Map<string, Set<string> | null>();
+  /* A folder's names, each under its NFC form. */
+  const listings = new Map<string, Map<string, string> | null>();
   const names = (dir: string) => {
     if (!listings.has(dir)){
-      try { listings.set(dir, new Set(readdirSync(dir).map((n) => n.normalize("NFC")))); }
+      try { listings.set(dir, new Map(readdirSync(dir).map((n) => [n.normalize("NFC"), n]))); }
       catch { listings.set(dir, null); }
     }
     return listings.get(dir);
   };
   return (root, rel) => {
-    if (!existsSync(join(root, rel))) return false;
-    let dir = root;
+    let at = root;
     for (const seg of rel.split("/").filter((x) => x && x !== ".")){
-      if (seg === ".."){ dir = dirname(dir); continue; }
-      if (!names(dir)?.has(seg.normalize("NFC"))) return false;
-      dir = join(dir, seg);
+      if (seg === ".."){ at = dirname(at); continue; }
+      const onDisk = names(at)?.get(seg.normalize("NFC"));
+      if (onDisk === undefined) return false;
+      at = join(at, onDisk);
     }
-    return true;
+    /* A listing names a link whose target is gone; the disk does not have it. */
+    return existsSync(at);
   };
 }
 

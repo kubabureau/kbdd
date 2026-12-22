@@ -81,6 +81,9 @@ export async function vendor(){
     + VENDOR.map((m) => `  ${JSON.stringify(m)}: require(${JSON.stringify(m)}),`).join("\n") + "\n};\n";
   const built = await (await esbuild()).build({
     stdin: { contents, resolveDir: TOOL, loader: "js" },
+    // The metafile names its inputs relative to this folder, and the licences
+    // are read beside them: from the tool, not from wherever kbdd was started.
+    absWorkingDir: TOOL,
     bundle: true, format: "iife", minify: true, legalComments: "eof", define: NODE_ENV, write: false,
     metafile: true,
   });
@@ -104,14 +107,23 @@ export async function notices(){
   return vendorNotices as string;
 }
 
-function noticesOf(inputs: string[]){
-  const packages = new Set<string>();
+/* Each package esbuild put in, with the folder it lies in. The last
+   `node_modules/<name>/` of a path names it, so a package nested in another,
+   or placed by pnpm under `node_modules/.pnpm/…/node_modules/<name>/`, is
+   read from its own folder. */
+export function packagesOf(inputs: string[]): Map<string, string> {
+  const packages = new Map<string, string>();
   for (const input of inputs){
-    const found = /node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(input);
-    if (found) packages.add(found[1]);
+    const found = [...input.matchAll(/node_modules\/((?:@[^/]+\/)?[^/]+)\//g)].at(-1);
+    if (found) packages.set(found[1], input.slice(0, found.index + found[0].length - 1));
   }
-  return [...packages].sort().map((name) => {
-    const text = readFileSync(join(TOOL, "node_modules", name, "LICENSE"), "utf8").trim();
+  return packages;
+}
+
+function noticesOf(inputs: string[]){
+  const packages = packagesOf(inputs);
+  return [...packages.keys()].sort().map((name) => {
+    const text = readFileSync(join(TOOL, packages.get(name)!, "LICENSE"), "utf8").trim();
     return `${name}\n\n${text}\n`;
   }).join("\n---\n\n");
 }

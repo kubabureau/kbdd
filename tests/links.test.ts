@@ -9,7 +9,7 @@
  */
 import "./machine-guard.ts";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { looksLikeBase, noteLinks, noteTargets, resolveLink, sectionTargets }
@@ -143,6 +143,12 @@ function checking(){
      JSON.stringify(cased));
   ok("and one in the file's own case is not", !cased.includes("Upper.md"), JSON.stringify(cased));
   ok("nor one in another Unicode normal form", !cased.includes("caf\u00e9.md"), JSON.stringify(cased));
+
+  /* A folder's listing names a link whose target is gone, and the disk has
+     nothing behind it: a note that points at one points nowhere. */
+  symlinkSync(join(tmp, "00-meta", "gone-away.md"), join(tmp, "00-meta", "hollow.md"));
+  const hollow = dangling(HELD, tmp, [{ path: "00-meta/note.md", body: "[e](hollow.md)" }]).broken.map(([, t]) => t);
+  ok("a link to a name with nothing behind it is broken", hollow.includes("hollow.md"), JSON.stringify(hollow));
 }
 
 /* A link to a file of the project that the base does not declare as knowledge.

@@ -201,7 +201,7 @@ function describing(){
        .bases.project === "/Users/me/dev/project");
   rejects("and a project refuses one, absolute or not",
           () => parseBase("bases: {project: /Users/me/dev/project}\n", "test.yaml"),
-          "which is a path");
+          "which is a path. Name the neighbour by the name it declares for itself");
   /* The relative one is the interesting refusal. It holds only while a
      neighbour sits in the same checkout — and following it elsewhere would
      land somewhere quietly wrong rather than nowhere (ADR-0006). */
@@ -227,7 +227,7 @@ function describing(){
   neighbour("rejects: a neighbour that says nothing", "{neighbour: \"\"}", "says nothing");
   neighbour("rejects: a name that is not a name", "{Neighbour: kbdd}", "is not a name");
   neighbour("rejects: a connection that is not a name either", "{neighbour: Kbdd}",
-            "not a connection name");
+            "not a base name");
   /* The one that matters: a base called `https` would swallow every external
      link in the corpus, and the links would simply stop working with nothing to
      say why. */

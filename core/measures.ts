@@ -14,6 +14,7 @@
  */
 import { parse as parseYaml } from "yaml";
 
+import { block, bodyOf, inject } from "./block.ts";
 import { noteTargets } from "./links.ts";
 import type { Bases, LinkTarget } from "./links.ts";
 import type { BaseLanguage } from "./language.ts";
@@ -104,6 +105,29 @@ export function crossBase(bases: MeasuredBase[], language: BaseLanguage): string
                 "|---|---|---|", ...pairs);
 
   return lines.join("\n");
+}
+
+/* Whether a note on disk is its built text in everything but what its
+ * measurements read.
+ *
+ * A reading falls behind when a neighbour changes, and the base that holds it
+ * changed nothing: that is a notice, where every other difference from the
+ * build is drift (ADR-0024). The question is asked of two texts: the built
+ * text, with each measurement's body put back as the disk holds it, is the
+ * disk's text or it is not.
+ *
+ * Only the body is put back. The frame of a block names the measure file, and
+ * that file is the base's own: a note without the block, or with a block
+ * written from another file, is drift.
+ */
+export function sameButForReadings(onDisk: string, built: string, measures: { id: string; source: string }[]): boolean {
+  let settled = built;
+  for (const { id, source } of measures){
+    const reading = bodyOf(onDisk, id, source);
+    if (reading === null) return false;
+    settled = inject(settled, id, block(id, source, reading));
+  }
+  return settled === onDisk;
 }
 
 /* Every measurement the tool knows how to take. Adding one is a function here

@@ -209,6 +209,7 @@ const INSPECTED: Record<string, Schema> = {
   counted: closed({ notes: count, artefacts: count }),
   declares: textOrNull,
   drift: listOf(text),
+  stale_readings: listOf(text),
   broken: listOf({ type: "array", items: text, minItems: 2, maxItems: 2 }),
   unchecked: listOf(closed({ note: text, target: text, base: text, wanted: text, why: { anyOf: [
     closed({ kind: { enum: ["many"] } }),
@@ -228,11 +229,12 @@ const INSPECTED: Record<string, Schema> = {
    any language tag (ADR-0019); `notes` is one the measure tells. */
 const INSPECTED_OPTIONAL = ["language"];
 
-/* One base's answer in the contract's words. `readOnly` is `read_only` on the
-   wire and comes after `outside`, and `language` follows only when there is
-   one. */
-const inspectedOnWire = ({ readOnly, language, ...found }: Inspected) =>
-  ({ ...found, read_only: readOnly, ...(language ? { language } : {}) });
+/* One base's answer in the contract's words. `staleReadings` is
+   `stale_readings` on the wire, beside `drift`; `readOnly` is `read_only` and
+   comes after `outside`, and `language` follows only when there is one. */
+const inspectedOnWire = ({ counted, declares, drift, staleReadings, readOnly, language, ...found }: Inspected) =>
+  ({ counted, declares, drift, stale_readings: staleReadings, ...found, read_only: readOnly,
+     ...(language ? { language } : {}) });
 
 /* One base of a sweep in the contract's words: the answer spread beside the
    name, or `absent`, or `error` with why it could not be read. */
@@ -408,6 +410,10 @@ const checkTool: Tool = {
     + "base requires of them — each of those carries the `note` that falls "
     + "short, `why`, and the `hand` whose editing fixes it, which is the note "
     + "itself unless a closer stayed silent. Empty lists are the green answer. "
+    + "`stale_readings` names the notes whose reading of the neighbours is "
+    + "behind them: a neighbour changed and this base did not, so it is a "
+    + "notice, not a fault and not drift, and the next build of the base "
+    + "refreshes it. "
     + "`outside` names the symbolic links out of the base the walk did not "
     + "follow, to notes and to the base's own data files alike; they are not a fault. "
     + "`language` is there only when most of the notes are written in another "

@@ -24,7 +24,7 @@ import { writeAtomic } from "./atomic.ts";
 import { block, inject } from "../core/block.ts";
 import { type Mismatch, mismatch } from "../core/language.ts";
 import type { Unmet } from "../core/required.ts";
-import { MEASURES } from "../core/measures.ts";
+import { MEASURES, sameButForReadings } from "../core/measures.ts";
 import { isBase } from "./paths.ts";
 import { connected, readOnlyAs, writable } from "./registry.ts";
 import { type Unchecked, type BaseRead, dangling, neighbourAt, readBase, unmet } from "./read-base.ts";
@@ -63,9 +63,12 @@ function targetOf(root: string, base: Base, notes: Set<string>, source: string, 
 /* A file the base should have, as [path, content]. */
 export type BuiltFile = [string, string];
 
+/* What `outputs` answers: the files, and the base as it was read to make them. */
+interface Outputs { files: BuiltFile[]; baseRead: BaseRead }
+
 /* Every file the base should have, with the content it should hold. Nothing is
    written here: the build writes, `kbdd check` compares, and both ask this. */
-export async function outputs(registry: string, root: string): Promise<{ files: BuiltFile[]; baseRead: BaseRead }> {
+export async function outputs(registry: string, root: string): Promise<Outputs> {
   /* A type outside the vocabulary is carried, so `inspect` can report it with
      every other fault; `apply` refuses it, and a note that is not UTF-8. */
   const baseRead = readBase(registry, root, {}, { strays: true });
@@ -121,12 +124,21 @@ export async function outputs(registry: string, root: string): Promise<{ files: 
   return { files, baseRead };
 }
 
+/* How a file on disk stands to what the build gives it: as built; behind in
+   nothing but what its measurements read; or out of step with the base's own
+   sources. The second is not the third: a neighbour changed, the base did not
+   (ADR-0024). */
+type Standing = "built" | "stale-reading" | "drift";
+
 /* What the build would change, and what it changed. One walk, so `apply` cannot
    diverge from the `inspect` that guards it. */
-const compare = (root: string, files: BuiltFile[]) => files.map(([path, text]) => {
+const compare = (root: string, { files, baseRead }: Outputs) => files.map(([path, text]) => {
   const full = join(root, path);
   const before = existsSync(full) ? readFileSync(full, "utf8") : null;
-  return { path, text, stale: before !== text };
+  const readings = baseRead.measures.filter((measure) => measure.target_note === path);
+  const standing: Standing = before === text ? "built"
+    : before !== null && sameButForReadings(before, text, readings) ? "stale-reading" : "drift";
+  return { path, text, standing };
 });
 
 export async function apply(registry: string, root: string){
@@ -134,26 +146,29 @@ export async function apply(registry: string, root: string){
      machine reads only is built by whoever writes it (ADR-0012). `inspect`
      writes nothing and is not guarded. */
   writable(registry, root);
-  const { files: built, baseRead } = await outputs(registry, root);
+  const built = await outputs(registry, root);
+  const { baseRead } = built;
   if (baseRead.faults.length) throw new Error(baseRead.faults.map((u) => `${u.note}: ${u.why}`).join("\n"));
+  /* A stale reading is written like drift: the build is what refreshes it. */
   const compared = compare(root, built);
-  for (const file of compared) if (file.stale) writeAtomic(join(root, file.path), file.text);
+  for (const file of compared) if (file.standing !== "built") writeAtomic(join(root, file.path), file.text);
   /* The files, and what the base calls itself — the same pair `inspect` answers
      with, so that the two verbs cannot disagree about what a base is named
      (ADR-0007). It costs nothing: the config was read to get here. */
   return { declares: baseRead.base.name,
-           files: compared.map(({ path, stale }) => ({ path, changed: stale })) };
+           files: compared.map(({ path, standing }) => ({ path, changed: standing !== "built" })) };
 }
 
 /* Everything `kbdd check` asks of one base. Empty lists are the green answer,
    and the caller decides what green is worth. Declared rather than inferred
    from `inspect`, so a field added there is a change of this type that every
-   shell reading it sees. The MCP shell writes `readOnly` as `read_only`, its
-   wire name. */
+   shell reading it sees. The MCP shell writes `readOnly` as `read_only` and
+   `staleReadings` as `stale_readings`, its wire names. */
 export interface Inspected {
   counted: { notes: number; artefacts: number };
   declares: string | null;
   drift: string[];
+  staleReadings: string[];
   broken: [string, string][];
   unchecked: Unchecked[];
   silent: boolean;
@@ -164,7 +179,9 @@ export interface Inspected {
 }
 
 export async function inspect(registry: string, root: string): Promise<Inspected> {
-  const { files: built, baseRead } = await outputs(registry, root);
+  const built = await outputs(registry, root);
+  const { baseRead } = built;
+  const compared = compare(root, built);
   const links = dangling(registry, root, baseRead.payload.notes, baseRead.base.bases);
   /* The base language the notes are written in, when it is not the declared
      one. A notice, not a fault: absent when they agree, and no caller counts
@@ -175,12 +192,16 @@ export async function inspect(registry: string, root: string): Promise<Inspected
        that counted the notes itself would be a second answer to a question this
        one already answered, and two answers to one question diverge in
        silence (ADR-0009). */
-    counted: { notes: baseRead.payload.notes.length, artefacts: built.length },
+    counted: { notes: baseRead.payload.notes.length, artefacts: built.files.length },
     /* What the base calls itself, which is its identity and the name a
        neighbour points at (ADR-0007). `null` when it declares none — then a
        caller falls back to something local, and says so by choosing. */
     declares: baseRead.base.name,
-    drift: compare(root, built).filter((f) => f.stale).map((f) => f.path),
+    drift: compared.filter((f) => f.standing === "drift").map((f) => f.path),
+    /* The notes whose readings of the neighbours are behind them, and nothing
+       else in the note is. A notice, not a fault: no caller counts it red, and
+       the next build refreshes it (ADR-0024). */
+    staleReadings: compared.filter((f) => f.standing === "stale-reading").map((f) => f.path),
     ...links,
     /* A neighbour nothing here could look up at all. Not absence — absence is an
        answer, and `absent` is what it is worth. This is silence: a base on this

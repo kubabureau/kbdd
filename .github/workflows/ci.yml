@@ -1,0 +1,80 @@
+# The checks of a commit, run where nobody's machine can make them pass.
+#
+# The git hooks run the same commands, but a hook is a setting of one clone:
+# `--no-verify` and a clone without `npm ci` get past it. This run does not
+# depend on who pushed.
+
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+# A newer push to the same branch makes the run before it pointless.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: checks (${{ matrix.os }}, node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      # One platform that fails says nothing about the other: let both finish.
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        # `lowest` is the lower bound of `engines` in package.json, read below:
+        # the README promises that version, so it is the one to run. `lts` is
+        # the newest long-term version, for the «or newer» of the same promise.
+        node: [lowest, lts]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read the lowest Node that package.json allows
+        id: engines
+        run: echo "lowest=$(jq -r '.engines.node' package.json | tr -d '>= ')" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node == 'lowest' && steps.engines.outputs.lowest || 'lts/*' }}
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      # Sets KBDD_HOME to the tests' own machine; the suites refuse to run without it.
+      - run: npm run test:unit
+      - name: kbdd check on the tool's own base
+        run: node shell/cli.ts check .
+
+  browser:
+    name: browser tests (ubuntu-latest)
+    runs-on: ubuntu-latest
+    # Allowed to fail, and the run stays green without it. The browser tests are
+    # sensitive to load: a defect that leaves an idle machine green turns runs
+    # red when the cores are busy (playwright.config.ts says why there are no
+    # retries). A shared runner is a busy machine of unknown size, so a red run
+    # here is a reason to look, not a verdict. The verdict is the pre-push hook,
+    # which runs the same suite on the machine of the person who pushes.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read the lowest Node that package.json allows
+        id: engines
+        run: echo "lowest=$(jq -r '.engines.node' package.json | tr -d '>= ')" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ steps.engines.outputs.lowest }}
+          cache: npm
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

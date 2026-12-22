@@ -18,7 +18,7 @@ import { readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "
 import { join, relative } from "node:path";
 
 import { scripts, styles, TOOL } from "../shell/assemble.ts";
-import { vendor } from "../shell/bundler.ts";
+import { packagesOf, vendor } from "../shell/bundler.ts";
 import { childFailure, ok, report, ROOT, temporary } from "./harness.ts";
 
 async function refuses(name: string, files: Record<string, string>, expect: string){
@@ -137,6 +137,33 @@ async function vendored(){
     ok(`the vendor carries the licence of ${pkg} whole`, chunk.includes(licence), pkg);
   }
   ok("and keeps React's own licence headers", chunk.includes("@license React"));
+
+  /* The licence of a package lies beside that package, wherever the installer
+     put it: under pnpm a package sits in `node_modules/.pnpm/<name>@<version>/node_modules/<name>/`. */
+  const found = packagesOf([
+    "node_modules/.pnpm/react@19.2.0/node_modules/react/index.js",
+    "node_modules/@scope/pkg/lib/x.js",
+    "node_modules/react-dom/node_modules/scheduler/index.js",
+  ]);
+  ok("a package is found under the last node_modules of its path, with its own folder",
+     found.get("react") === "node_modules/.pnpm/react@19.2.0/node_modules/react"
+     && found.get("@scope/pkg") === "node_modules/@scope/pkg"
+     && found.get("scheduler") === "node_modules/react-dom/node_modules/scheduler"
+     && found.size === 3, JSON.stringify([...found]));
+
+  /* The tool runs from any folder: `kbdd serve` from a person's home, a test
+     from its temporary project. The licences are found beside the packages
+     whatever the working folder is. */
+  // The root: a relative path from there does not fold back into the tool by chance.
+  const elsewhere = "/";
+  let fromAnywhere = "";
+  try {
+    fromAnywhere = execFileSync(process.execPath, ["-e",
+      `import(${JSON.stringify(join(TOOL, "shell", "bundler.ts"))}).then(async (m) => `
+      + `process.stdout.write(String((await m.vendor()).includes("Meta Platforms"))))`],
+      { cwd: elsewhere, encoding: "utf8" });
+  } catch (err){ fromAnywhere = String((err as Error).message).slice(0, 300); }
+  ok("the vendor is built with its licences from any working folder", fromAnywhere === "true", fromAnywhere);
 
   /* The page's own modules are kbdd's code under kbdd's licence, and they
      travel the same way. So every page's script carries kbdd's LICENSE whole

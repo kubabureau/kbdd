@@ -2,7 +2,7 @@
 type: adr
 id: ADR-0008
 status: accepted
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # ADR-0008 — A link nothing can check is not called broken
@@ -31,11 +31,11 @@ If `kbdd check` prints such a link with the words it uses for a typo in a file n
 
 **`kbdd check` has a third answer beside green and red: `unchecked`.** It names the note and the target, and it does not raise the exit code. With a raised code, an incomplete clone can never be green.
 
-**A missing neighbour and a broken link are told apart in words.** "Leads nowhere" is only for a link that is checked and not found. For an unchecked link, `kbdd check` on the command line says what the tool knows: nothing is connected under that name, or two bases are, or a connected base cannot be read. The notice at a save and the title in the reader use shorter words: the base is not on this machine.
+**A missing neighbour and a broken link are told apart in words.** "Leads nowhere" is only for a link that is checked and not found. For an unchecked link, `kbdd check` on the command line says what the tool knows: nothing is connected under that name, or two bases are, or a connected base cannot be read. The notice at a save and the title in the reader say the same in fewer words: no base connected here declares that name.
 
 **Only the prefix of another base gets the third answer.** A link inside its own base is green or red. There is no optional link.
 
-**The reader dims such a link and gives it a title.** The title names the base and the reason, and there are two reasons: the base is not open on the server, or it is not on this machine. The link stays a link and does not become text.
+**The reader dims such a link and gives it a title.** The title names the base and the reason, and there are two reasons: the base is not open on the server, or no base connected here has that name. The link stays a link and does not become text.
 
 **The same rule holds for a whole base.** A connected base whose folder is not on this disk is `absent`, not red ([ADR-0009](ADR-0009-check-reports-the-fault.md)). A base that is on this disk and cannot be read is a different thing: it is silence, not absence, and it is not green.
 
@@ -44,7 +44,7 @@ If `kbdd check` prints such a link with the words it uses for a typo in a file n
 - The exit code of `kbdd check` means "nothing bad among what can be checked here", not "everything agrees". The commit hook of a base stands on this meaning.
 - Where both bases are connected, nothing changes: a note renamed in one base fails the other. On such a machine the count of `unchecked` is zero. Any other number there means that the registry lacks a base, not that a link is soft.
 - Links can rot while `kbdd check` is green on a machine without the neighbour. This is accepted: an incomplete clone is for reading, and the work is done where both bases are.
-- The short words are less exact than the tool's knowledge. A neighbour that is on the machine and declares another name reads as "not on this machine" in a save notice and in the reader; only the command line says which of the cases it is.
+- The short words do not say which case it is: nothing connected under the name, two bases, or an unreadable one. Only the command line says which.
 - A page opened from a file opens no link into a neighbour: it has no server behind it, for the same reason that it cannot write.
 
 ## Links

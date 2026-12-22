@@ -2,7 +2,7 @@
 /* kbdd - keep the notes and their diagrams in step with one source of truth.
  *
  *     kbdd build   regenerate every built artefact of a base
- *     kbdd check   fail if anything on disk is stale
+ *     kbdd check   fail if anything on disk is out of step
  *     kbdd spa     the page of the whole base, kb.html
  *     kbdd bases   what is connected on this machine; --json for a script
  *     kbdd init    make a base in an empty folder, and connect it
@@ -148,6 +148,10 @@ const OUT = "  out ";
 /* The notes are in another base language than the declared one. Its own word:
    not a fault, and nothing outside the base. */
 const LANG = "  lang";
+/* A note whose reading of the neighbours is behind them. Its own word: a
+   neighbour changed and the base did not, so it is not DRIFT, and the code
+   does not change (ADR-0024). */
+const STALE = "  stale";
 /* Connected read-only here, so `build --all` passes it by: not a fault and not
    absence, a base this machine reads and does not write (ADR-0012). */
 const READ_ONLY = "  read-only";
@@ -217,6 +221,13 @@ function speak(name: string, base: Outcome<Inspected>){
   speakUnchecked(found.unchecked);
   for (const path of found.outside)
     process.stdout.write(`${OUT} ${path} — a link out of the base, not read\n`);
+  /* A notice: the code does not change. The build refreshes a reading, so the
+     line names it — but not for a base this machine reads only, where that
+     build is refused (ADR-0012). */
+  for (const path of found.staleReadings)
+    process.stdout.write(`${STALE} ${path} — a reading of the neighbours is behind them`
+      + (found.readOnly ? " and read-only here: it is refreshed where the base is written\n"
+                        : `. Run: kbdd build ${name}\n`));
   /* A notice: the code does not change. The tool writes into a base in the
      language it declares, so a base declaring the wrong one is told which to
      declare. */

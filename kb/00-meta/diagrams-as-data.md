@@ -1,6 +1,6 @@
 ---
 type: meta
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # Diagrams as data
@@ -60,6 +60,8 @@ To change the model, edit the YAML and run `kbdd build`. To make the base map re
 ## Protection against rot
 
 `kbdd check` compares each built artefact on disk with what the data gives, and exits with code 1 on a mismatch. Drift is then **visible and failing**, not quiet. In a base under git, a pre-commit hook that runs `kbdd check` keeps drift out of the history.
+
+One difference is not drift: a reading of the neighbours that is behind them. A measurement is built from other bases, so its block changes when a neighbour changes and the base does not. `kbdd check` names such a note with `stale` and stays green, and `kbdd build` refreshes it ([ADR-0024](../02-decisions/ADR-0024-a-stale-reading-is-not-drift.md)).
 
 `kbdd check` does not look at `kb.html`. That page embeds the text of every note, so every edit of a note or of the page's own code puts it out of step, and a check of it turns every base on the machine red for a file that nobody opens. The page is built on an action, and its bar names the date of its newest note ([ADR-0018](../02-decisions/ADR-0018-a-snapshot-is-the-selection.md)).
 

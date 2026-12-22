@@ -144,7 +144,7 @@ export const en = {
   /* The titles of a link into another base: where it opens, or why it does not. */
   "markdown.open_in_base": (p: { base: string }) => `Open in the base “${p.base}”`,
   "markdown.in_base": (p: { base: string }) => `A note in the base “${p.base}”`,
-  "markdown.in_base_absent": (p: { base: string }) => `A note in the base “${p.base}”: this base is not on this machine`,
+  "markdown.in_base_absent": (p: { base: string }) => `A note in the base “${p.base}”: no base connected here has this name`,
   "markdown.project_file": "A file of the project, not a note of the base",
   "plane.map": "Map",
   "plane.surroundings": "Surroundings",

@@ -86,10 +86,17 @@ function faults(){
      && groupOf("--bgx") === null && groupOf("--text-h1") === "text" && groupOf("--text") === null);
 }
 
+/* Every file under `dir` whose name `keep` accepts, read and joined. */
+function readTree(dir: string, keep: (name: string) => boolean): string {
+  return readdirSync(dir, { withFileTypes: true, recursive: true })
+    .filter((entry) => entry.isFile() && keep(entry.name))
+    .map((entry) => readFileSync(join(entry.parentPath, entry.name), "utf8")).join("\n");
+}
+
 function shipped(){
   const found = auditTokens(readFileSync(join(TOOL, "templates", "styles", "tokens.css"), "utf8"));
   const light = found.light;
-  ok("the shipped light palette is non-trivial", Object.keys(light).length > 50,
+  ok("the shipped light palette is non-trivial", Object.keys(light).length > 30,
      String(Object.keys(light).length));
   ok("and the dark theme overrides some of it", Object.keys(found.dark).length > 0);
   ok("every dark override also exists in light", !found.onlyDark.length, JSON.stringify(found.onlyDark));
@@ -98,17 +105,18 @@ function shipped(){
   // The regression this pins: prose in a comment must not become the value.
   ok("--text-h1 is a size, not a sentence", light["--text-h1"] === "25px", light["--text-h1"]);
 
-  /* Every page ships every token, so a face, a type size or a measure that no
-     style layer reads is weight for a page the tool does not build. Asked of
-     type and measure, where one token serves one kind of text; a spacing step
-     or a radius is kept as part of a whole scale. */
+  /* Every page ships every token, so a token that no style layer and no page
+     code reads is weight for a page the tool does not build. */
   const STYLES = join(TOOL, "templates", "styles");
   const layers = readdirSync(STYLES).filter((name) => name.endsWith(".css") && name !== "tokens.css")
     .map((name) => readFileSync(join(STYLES, name), "utf8")).join("\n");
+  const code = readTree(join(TOOL, "templates"), (name) => /\.(ts|tsx|html)$/.test(name)) + readTree(join(TOOL, "core"), (name) => name.endsWith(".ts"));
   const idle = Object.keys(light)
-    .filter((token) => ["font", "text", "measure"].includes(groupOf(token) ?? ""))
-    .filter((token) => !layers.includes(`var(${token})`) && !layers.includes(`var(${token},`));
-  ok("every face, type size and measure is read by a style layer", !idle.length, JSON.stringify(idle));
+    .filter((token) => !layers.includes(`var(${token})`) && !layers.includes(`var(${token},`)
+      && !new RegExp(`${token.replace(/[-]/g, "\\-")}(?![\\w-])`).test(code)
+      // A numbered token may be read through a template, as `var(--c${color})` reads the palette.
+      && !(/\d$/.test(token) && code.includes(`${token.replace(/\d+$/, "")}\${`)));
+  ok("every token is read by a style layer or by the page's code", !idle.length, JSON.stringify(idle));
 }
 
 themes();

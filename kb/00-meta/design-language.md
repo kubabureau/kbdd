@@ -1,6 +1,6 @@
 ---
 type: meta
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # Design language
@@ -44,7 +44,7 @@ The output is **one self-contained file**. The source is split, not the result: 
 
 ## Vocabulary
 
-**Colour.** A neutral base (`--bg`, `--panel`, `--ink`, `--muted`, `--line`), one accent (`--accent`, `--accent-soft`) and six JSON Canvas presets (`--c1`…`--c6`), muted to suit the palette, so that diagrams do not shout. A note type takes its colour from `color:` on the type in the base's `base.yaml`: a preset `'1'`–`'6'`, which is one of these six and follows the theme, or a hex. A type with no colour is the page's grey.
+**Colour.** A neutral base (`--bg`, `--panel`, `--ink`, `--muted`, `--line`), one accent (`--accent`, `--accent-soft`) and six presets (`--c1`…`--c6`), muted to suit the palette, so that diagrams do not shout. A note type takes its colour from `color:` on the type in the base's `base.yaml`: a preset `'1'`–`'6'`, which is one of these six and follows the theme, or a hex. A type with no colour is the page's grey.
 
 **Themes.** The light theme is set on the bare `:root`. The dark theme overrides **only tokens**, in two places: under `prefers-color-scheme` and under an explicit `data-theme`. No rule outside `tokens.css` knows which theme is active.
 
@@ -52,9 +52,9 @@ The output is **one self-contained file**. The source is split, not the result: 
 
 The reader's prose and the editing field multiply their sizes by one multiplier, `--reader-scale`. The person who reads chooses it with the `A−` and `A+` buttons, in the browser's zoom steps, from 90 to 175 %. The choice is one for a browser, not one for a base: how big text must be is a fact about a person's eyes. `--reader-scale` is not a token but a knob: `typography.css` declares it, and the scale above does not change with it. Diagrams inside a note do not grow: their frames have fixed geometry.
 
-**Rhythm.** Spacing `--sp-1`…`--sp-10` in steps of 4/8/12/16/24/32/48/64/96/128. Radii `--r-sm` 6, `--r-md` 9, `--r-lg` 12, `--r-pill`. The line measure is `--measure`, 66 characters: beyond it text is hard to read, so prose is limited, and tables, code and diagrams are not.
+**Rhythm.** Radii `--r-sm` 6, `--r-md` 9, `--r-lg` 12, `--r-pill`. The line measure is `--measure`, 66 characters: beyond it text is hard to read, so prose is limited, and tables, code and diagrams are not.
 
-**Motion.** Three durations: `--motion-fast` 120 ms for the response to hover, `--motion-base` 180 ms for panels and `--motion-slow` 320 ms, which `tokens.css` declares and no rule uses. One curve, `--ease`.
+**Motion.** Two durations: `--motion-fast` 120 ms for the response to hover and `--motion-base` 180 ms for panels. One curve, `--ease`.
 
 ## Principles
 
