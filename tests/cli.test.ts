@@ -243,6 +243,98 @@ function dataLinksOut(){
      seen.out.includes(".kbdd/data/graphs/g.yaml —") && seen.out.includes(".kbdd/data/schema —"), seen.out);
 }
 
+/* A reading of the neighbours that fell behind is a notice, as the language
+ * notice is: the base stays green and the code stays 0 (ADR-0024). A connections
+ * base reads every base on the machine, so with a stale reading counted as
+ * drift it is red after any new note anywhere, and so is every sweep.
+ *
+ * A machine of its own: its connections base holds the measurement, as a real
+ * one does, and a project beside it holds another. */
+function staleReadings(){
+  const home = temporary("kbdd-readings-home-");
+  const here = join(ROOT, "tests");
+  const registry = join(home, "connections");
+  const near = temporary("kbdd-near-");
+  const project = temporary("kbdd-measured-");
+  const base = (root: string, config: string) => {
+    mkdirSync(join(root, ".kbdd/data/measures"), { recursive: true });
+    writeFileSync(join(root, ".kbdd/data/base.yaml"), config, "utf8");
+  };
+  const measured = (root: string) => {
+    writeFileSync(join(root, ".kbdd/data/measures/m.yaml"),
+                  "id: m\ntitle: M\nkind: cross-base\ntarget_note: measures.md\n", "utf8");
+    writeFileSync(join(root, "measures.md"), "# Measures\n", "utf8");
+  };
+  base(near, "name: near\nknowledge: [kb]\n");
+  mkdirSync(join(near, "kb"));
+  writeFileSync(join(near, "kb/a.md"), "# A\n", "utf8");
+  const connections = (readOnly: string) =>
+    base(registry, `name: connections\nknowledge: [measures.md]\nbases:\n  near: ${near}\n  measured: ${project}\n${readOnly}`);
+  connections("");
+  measured(registry);
+  /* The project names its neighbour by the name that neighbour declares. */
+  base(project, "name: measured\nknowledge: [measures.md, drawn.md]\nbases:\n  n: near\n");
+  measured(project);
+  writeFileSync(join(project, "drawn.md"), "# Drawn\n", "utf8");
+  const graph = (label: string) => {
+    mkdirSync(join(project, ".kbdd/data/graphs"), { recursive: true });
+    writeFileSync(join(project, ".kbdd/data/graphs/g.yaml"),
+                  `id: g\ntitle: G\ntarget_note: drawn.md\nnodes:\n  - {id: a, label: ${label}}\n`, "utf8");
+  };
+  graph("A");
+
+  said(["build", "--all"], here, home);
+  const fresh = said(["check", "--all"], here, home);
+  ok("a machine just built is green and hears of no stale reading",
+     fresh.code === 0 && !fresh.out.includes("stale") && fresh.out.includes("3 bases: 3 ok, 0 red"), fresh.out);
+
+  /* A neighbour gains a note, and nothing else changes. */
+  writeFileSync(join(near, "kb/b.md"), "# B\n", "utf8");
+  const all = said(["check", "--all"], here, home);
+  ok("a stale reading does not redden the sweep", all.code === 0, `${all.code}: ${all.out}`);
+  ok("each base that holds one keeps its one green line",
+     /^ {2}ok {2}connections — 1 note, 1 artefact$/m.test(all.out)
+     && /^ {2}ok {2}measured — 2 notes, 2 artefacts$/m.test(all.out), all.out);
+  ok("and under it a notice names the note and the build that refreshes it",
+     all.out.includes("  stale measures.md — a reading of the neighbours is behind them. Run: kbdd build connections\n")
+     && all.out.includes("  stale measures.md — a reading of the neighbours is behind them. Run: kbdd build measured\n"),
+     all.out);
+  ok("and the summary counts the bases ok", all.out.includes("3 bases: 3 ok, 0 red"), all.out);
+  ok("no line calls a stale reading drift", !all.out.includes("DRIFT") && !all.out.includes("out of sync"), all.out);
+
+  const one = said(["check", "measured"], here, home);
+  ok("one base with a stale reading answers 0, with the same lines",
+     one.code === 0 && one.out.startsWith("  ok  measured — ")
+     && one.out.includes("  stale measures.md — ") && one.out.trim().split("\n").length === 2, one.out);
+
+  /* The base's own data changes as well: that is drift, the code is 1, and
+     the stale reading is still a notice beside it. */
+  graph("B");
+  const red = said(["check", "measured"], here, home);
+  ok("a diagram out of step is still drift, and worth 1",
+     red.code === 1 && red.out.includes(" DRIFT drawn.md\n")
+     && red.out.includes("out of sync. Run: kbdd build measured"), `${red.code}: ${red.out}`);
+  ok("and the stale reading beside it is still a notice, not a second DRIFT line",
+     red.out.includes("  stale measures.md — ") && !red.out.includes(" DRIFT measures.md"), red.out);
+  ok("and the header counts the drift alone", red.out.includes("measured — 2 notes, 2 artefacts: 1 out of step\n"), red.out);
+
+  /* Read-only here: the build that refreshes it is refused on this machine,
+     so the notice does not send the person into that refusal (ADR-0012). */
+  graph("A");
+  connections("read-only:\n  - measured\n");
+  const kept = said(["check", "measured"], here, home);
+  ok("a stale reading in a base connected read-only names no build here",
+     kept.code === 0 && kept.out.includes("  stale measures.md — ")
+     && kept.out.includes("refreshed where the base is written") && !kept.out.includes("Run: kbdd build"), kept.out);
+  connections("");
+
+  const built = said(["build", "measured"], here, home);
+  ok("a build refreshes the reading and says so", built.out.includes("updated  measures.md"), built.out);
+  const after = said(["check", "measured"], here, home);
+  ok("and after it the base hears nothing of a stale reading",
+     after.code === 0 && !after.out.includes("stale"), after.out);
+}
+
 /* A machine of fixtures and nothing else.
  *
  * The registry the suite runs against connects this checkout itself, so a sweep
@@ -935,6 +1027,7 @@ speaks();
 language();
 linksOut();
 dataLinksOut();
+staleReadings();
 renaming();
 namedByItself();
 sayingWhy();

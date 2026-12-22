@@ -21,7 +21,7 @@ import type { Inspected } from "../shell/built.ts";
 import type { Entry } from "../core/connection-screen.ts";
 
 /* What `check` answers for one base, in the contract's words. */
-type InspectedOnWire = Omit<Inspected, "readOnly"> & { read_only: boolean };
+type InspectedOnWire = Omit<Inspected, "readOnly" | "staleReadings"> & { read_only: boolean; stale_readings: string[] };
 import { listing } from "../shell/connections.ts";
 import { TOOLS, methods } from "../shell/mcp.ts";
 import { BASE_FILE, DATA, REGISTRY } from "../shell/paths.ts";
@@ -936,6 +936,42 @@ async function sweeping(){
      answered.text.slice(0, 200));
 }
 
+/* A reading of the neighbours that fell behind is named apart from drift: a
+   neighbour changed and the base did not, so an agent told «drift» would go
+   looking for a fault of this base that is not there (ADR-0024). */
+async function staleReadings(){
+  const near = scratch({ "kb/a.md": "# A\n" }, CONFIG.replace("name: scratch", "name: near-for-readings"));
+  connect("near-for-readings", near);
+  const root = scratch({ ...NOTES, ...DRAWN,
+                         [`${DATA}/measures/m.yaml`]: "id: m\ntitle: M\nkind: cross-base\ntarget_note: kb/README.md\n" },
+                       `${CONFIG}bases:\n  n: near-for-readings\n`);
+  /* A write rebuilds the base, so its readings are fresh. */
+  const saved = await asked("save_note", { base: root, path: "kb/two.md", text: "---\ntype: note\n---\n\n# Два\n" });
+  ok("a base just rebuilt has no stale reading, and says so with an empty list",
+     JSON.stringify(saved.check?.stale_readings) === "[]" && saved.check?.drift.length === 0,
+     JSON.stringify(saved.check));
+
+  writeFileSync(join(near, "kb/b.md"), "# B\n", "utf8");
+  const [behind] = (await asked("check", { base: root })).bases;
+  ok("a neighbour's new note leaves the reading stale, named by its note",
+     JSON.stringify(behind?.stale_readings) === '["kb/README.md"]', JSON.stringify(behind));
+  ok("and it is not in drift", behind?.drift?.length === 0, JSON.stringify(behind?.drift));
+
+  /* The base's own diagram out of step, in another note: drift, beside the notice. */
+  writeFileSync(join(root, DATA, "graphs/g.yaml"),
+                "id: g\ntitle: G\ntarget_note: kb/one.md\nnodes:\n  - {id: b, label: B}\n", "utf8");
+  const [mixed] = (await asked("check", { base: root })).bases;
+  ok("a diagram out of step is still drift, beside the stale reading",
+     JSON.stringify(mixed?.drift) === '["kb/one.md"]' && JSON.stringify(mixed?.stale_readings) === '["kb/README.md"]',
+     JSON.stringify(mixed));
+
+  connect("holds-a-reading", root);
+  const swept = (await asked("check", {})).bases.find((b) => b.name === "holds-a-reading");
+  ok("and the sweep says the same of it",
+     JSON.stringify(swept?.stale_readings) === '["kb/README.md"]' && JSON.stringify(swept?.drift) === '["kb/one.md"]',
+     JSON.stringify(swept));
+}
+
 /* The contract itself: what a client may rely on in every answer,
    beyond what each tool's own tests read. */
 async function contract(){
@@ -1085,6 +1121,7 @@ await contract();
 await reading();
 await whichBase();
 await sweeping();
+await staleReadings();
 await walking();
 await refusing();
 await writing();

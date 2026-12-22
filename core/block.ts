@@ -38,6 +38,16 @@ export function block(id: string, source: string, body: string){
   return [BEGIN(id), WARNING(source), "", body, "", END(id)].join("\n");
 }
 
+/* The body of a block as a text holds it, or null when the text holds no block
+   of this id in the form `block` writes for this source. The markers and the
+   line that names the source are the frame, and the frame is not the body: a
+   block written from another file answers null. */
+export function bodyOf(noteText: string, id: string, source: string): string | null {
+  const opens = [BEGIN(id), WARNING(source), "", ""].join("\n");
+  const closes = ["", "", END(id)].join("\n");
+  return new RegExp(`${escapeRe(opens)}([\\s\\S]*?)${escapeRe(closes)}`).exec(noteText)?.[1] ?? null;
+}
+
 /* Idempotent injection of a generated block into a hand-written note.
  *
  * A note stays a normal note a person writes prose in, while one clearly

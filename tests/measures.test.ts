@@ -8,10 +8,10 @@
  * to avoid, and nothing else would notice.
  */
 import "./machine-guard.ts";
-import { KINDS, MEASURES, crossBase, parseMeasure } from "../core/measures.ts";
+import { KINDS, MEASURES, crossBase, sameButForReadings, parseMeasure } from "../core/measures.ts";
 import { noteLinks } from "../core/links.ts";
 import { readNotes } from "../core/spa.ts";
-import { block, inject } from "../core/block.ts";
+import { block, bodyOf, inject } from "../core/block.ts";
 import { ok, rejects, report } from "./harness.ts";
 
 const GOOD = "id: cross-base\ntitle: Базы\ntarget_note: measures.md\nkind: cross-base\n";
@@ -131,7 +131,59 @@ function idempotent(){
      beside.startsWith(foreign) && beside.split("kbdd:begin id=m").length - 1 === 1, beside);
 }
 
+/* A reading is what a measurement gave at the last build, and it falls behind
+   when a neighbour changes: the base itself changed nothing. So a note that
+   differs from its built text in its readings alone is told apart from drift
+   (ADR-0024), and the telling is one rule over two texts. */
+function staleReadings(){
+  const M = { id: "m", source: "data/measures/m.yaml" };
+  const G = { id: "g", source: "data/graphs/g.yaml" };
+  const prose = "# Note\n\nProse a person wrote.\n";
+  const made = (reading: string, drawing: string) =>
+    inject(inject(prose, G.id, block(G.id, G.source, drawing)), M.id, block(M.id, M.source, reading));
+  const built = made("| a | 2 |", "graph LR\n  a --> b");
+
+  ok("a block's body is read back as it was written",
+     bodyOf(built, M.id, M.source) === "| a | 2 |" && bodyOf(built, G.id, G.source) === "graph LR\n  a --> b",
+     String(bodyOf(built, M.id, M.source)));
+  ok("and a block of two lines of nothing has an empty body, not none",
+     bodyOf(block("e", "s.yaml", ""), "e", "s.yaml") === "");
+  ok("a text without the block has no body", bodyOf(prose, M.id, M.source) === null);
+  ok("and neither has a block written from another source",
+     bodyOf(built, M.id, "data/measures/other.yaml") === null);
+
+  ok("a note behind in a reading alone is its built text but for the reading",
+     sameButForReadings(made("| a | 1 |", "graph LR\n  a --> b"), built, [M]));
+  ok("a note behind in a diagram is not that",
+     !sameButForReadings(made("| a | 2 |", "graph LR\n  a --> c"), built, [M]));
+  ok("nor is a note behind in both",
+     !sameButForReadings(made("| a | 1 |", "graph LR\n  a --> c"), built, [M]));
+  /* A measurement declared and never built is the base's own change: its
+     block is not in the note at all. */
+  ok("nor is a note that does not hold the measurement's block",
+     !sameButForReadings(inject(prose, G.id, block(G.id, G.source, "graph LR\n  a --> b")), built, [M]));
+  /* The frame of a block names the file it is built from, and that file is the
+     base's own: a measure file renamed is drift. */
+  const renamed = inject(inject(prose, G.id, block(G.id, G.source, "graph LR\n  a --> b")),
+                         M.id, block(M.id, "data/measures/old.yaml", "| a | 2 |"));
+  ok("nor is a note whose block names another source file", !sameButForReadings(renamed, built, [M]));
+  ok("a note behind with no measurement in it is not that either",
+     !sameButForReadings(made("| a | 1 |", "graph LR\n  a --> b"), built, []));
+  /* Two measurements in one note: each may be behind, and a third block may not. */
+  const N = { id: "n", source: "data/measures/n.yaml" };
+  const two = (m: string, n: string, drawing: string) => inject(made(m, drawing), N.id, block(N.id, N.source, n));
+  ok("two readings behind in one note are the built text but for readings",
+     sameButForReadings(two("old", "older", "d"), two("new", "newer", "d"), [M, N]));
+  ok("and two readings behind beside a diagram behind are not",
+     !sameButForReadings(two("old", "older", "d"), two("new", "newer", "e"), [M, N]));
+  /* A reading is text of the neighbours' making: a `$` in it is not a
+     replacement pattern. */
+  ok("a reading with a dollar sign in it is put back as it is",
+     sameButForReadings(made("costs $& and $1", "d"), made("costs nothing", "d"), [M]));
+}
+
 declaring();
 counting();
 idempotent();
+staleReadings();
 report();

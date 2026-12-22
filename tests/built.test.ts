@@ -299,7 +299,88 @@ async function oneBlockOneId(){
      refused.includes("'g'") && refused.includes("A.yaml") && refused.includes("B.yaml"), refused || "checked");
 }
 
+/* A reading of the neighbours falls behind whenever a neighbour changes, and
+   the base that holds it changed nothing. Counted as drift, it reddens a
+   connections base at every new note in any base on the machine. So a note
+   behind in its readings alone is named apart from drift, and a diagram behind
+   is drift as before (ADR-0024).
+
+   The base is a registry of its own, as a connections base is: it names its
+   neighbour by a path, and nothing here touches the machine the suites share. */
+async function staleReadingsAreNotDrift(){
+  const near = temporary("kbdd-near-");
+  mkdirSync(join(near, dirname(BASE_FILE)), { recursive: true });
+  writeFileSync(join(near, BASE_FILE), "name: near\nknowledge: [kb]\n", "utf8");
+  mkdirSync(join(near, "kb"), { recursive: true });
+  writeFileSync(join(near, "kb/a.md"), "# A\n", "utf8");
+
+  const root = temporary("kbdd-readings-");
+  mkdirSync(join(root, KBDD, "data/measures"), { recursive: true });
+  mkdirSync(join(root, KBDD, "data/graphs"), { recursive: true });
+  writeFileSync(join(root, BASE_FILE),
+                `name: connections\nknowledge: [measures.md, second.md, drawn.md]\nbases:\n  near: ${near}\n`, "utf8");
+  /* Two measurements in two notes: each note is asked about its own. */
+  for (const [id, target] of [["m", "measures.md"], ["n", "second.md"]])
+    writeFileSync(join(root, KBDD, `data/measures/${id}.yaml`),
+                  `id: ${id}\ntitle: M\nkind: cross-base\ntarget_note: ${target}\n`, "utf8");
+  writeFileSync(join(root, "second.md"), "# Second\n", "utf8");
+  const names = (paths: string[]) => [...paths].sort().join();
+  const graph = (target: string, label: string) =>
+    writeFileSync(join(root, KBDD, "data/graphs/g.yaml"),
+                  `id: g\ntitle: G\ntarget_note: ${target}\nnodes:\n  - {id: a, label: ${label}}\n`, "utf8");
+  graph("drawn.md", "A");
+  writeFileSync(join(root, "measures.md"), "# Measures\n", "utf8");
+  writeFileSync(join(root, "drawn.md"), "# Drawn\n", "utf8");
+
+  const never = await inspect(root, root);
+  ok("a measurement never built is drift: its block is not in the note",
+     names(never.drift) === "drawn.md,measures.md,second.md" && !never.staleReadings.length, JSON.stringify(never));
+
+  await apply(root, root);
+  const fresh = await inspect(root, root);
+  ok("a built base has no drift and no stale reading",
+     !fresh.drift.length && !fresh.staleReadings.length, JSON.stringify(fresh));
+
+  /* The neighbour gains a note: the table counts it, and this base is as it was. */
+  writeFileSync(join(near, "kb/b.md"), "# B\n", "utf8");
+  const behind = await inspect(root, root);
+  ok("a neighbour's new note leaves each reading stale, and its note named",
+     names(behind.staleReadings) === "measures.md,second.md", JSON.stringify(behind.staleReadings));
+  ok("and it is not drift", !behind.drift.length, JSON.stringify(behind.drift));
+
+  /* The base's own data changes too, in another note: that note is drift, and
+     the stale reading beside it is still only stale. */
+  graph("drawn.md", "B");
+  const mixed = await inspect(root, root);
+  ok("a diagram behind in another note is drift, beside the stale readings",
+     names(mixed.drift) === "drawn.md" && names(mixed.staleReadings) === "measures.md,second.md",
+     JSON.stringify(mixed));
+
+  /* And in the same note: one file, behind in a reading and in a diagram, is
+     drift and is not named twice. */
+  graph("measures.md", "B");
+  const both = await inspect(root, root);
+  ok("a note behind in a reading and in a diagram is drift",
+     names(both.drift) === "measures.md" && names(both.staleReadings) === "second.md", JSON.stringify(both));
+
+  const built = await apply(root, root);
+  ok("a build refreshes a stale reading, and says the note changed",
+     built.files.some((f) => f.path === "measures.md" && f.changed), JSON.stringify(built.files));
+  writeFileSync(join(near, "kb/c.md"), "# C\n", "utf8");
+  const again = await inspect(root, root);
+  ok("after it, a reading behind beside a diagram in step is stale and not drift",
+     !again.drift.length && names(again.staleReadings) === "measures.md,second.md", JSON.stringify(again));
+  const refreshed = await apply(root, root);
+  ok("and a build of a base whose only difference is a stale reading writes it",
+     refreshed.files.some((f) => f.path === "measures.md" && f.changed)
+     && readFileSync(join(root, "measures.md"), "utf8").includes("| near | 3 |"),
+     readFileSync(join(root, "measures.md"), "utf8"));
+  const clean = await inspect(root, root);
+  ok("and leaves nothing behind", !clean.drift.length && !clean.staleReadings.length, JSON.stringify(clean));
+}
+
 await counts();
+await staleReadingsAreNotDrift();
 await oneBlockOneId();
 await notUtf8();
 await strayTypes();
