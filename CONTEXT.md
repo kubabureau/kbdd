@@ -54,7 +54,9 @@ A term names what the thing is or holds, not the technology behind it. It takes 
 | snapshot | A self-contained page of the notes a person selected, built by the Export action on a served page (ADR-0018). A page opened from a file is not a snapshot unless Export made it. |
 | design token | A custom property in `templates/styles/tokens.css`, the one file that holds the values of the pages. `core/tokens.ts` reads the tokens, and `tests/tokens.test.ts` audits them. |
 | `kbdd check` | The command that says whether a base is consistent: links lead somewhere, notes carry what the base requires, built artefacts are in sync. The term is the command's whole name: bare "check" is also the typecheck and checking in general. The CLI verb and the MCP tool keep the name `check`. |
-| broken | A link that `kbdd check` could verify and that leads nowhere. |
+| broken | A link that `kbdd check` could verify and that leads nowhere: to no file, or to a section its note does not have (ADR-0025). |
+| place | What a heading is as the target of a link: the id the reader gives it, from its text or from the id it writes for itself as `{#id}`. The section a link names after `#` is looked for among the places of the note (ADR-0025). Not the "machine's place", which is a folder. |
+| image | What a note shows with `![alt](src)`: loaded from the web, from the note itself or from a file of the project. Not a link: no edge on the map, and nothing for `kbdd check` to verify (ADR-0026). |
 | unchecked | A link into a neighbour whose name no base connected here declares; `kbdd check` cannot verify it, marks it `unchecked`, and does not fail on it (ADR-0008). |
 | drift | A difference between a built artefact and the files of its own base that it is built from. A stale reading is not drift. |
 | required part | What a base demands a note of a given type or status carry: a section or a label, declared under `required:` of `base.yaml` (ADR-0010). Bare "required" is also a required argument or field. |
