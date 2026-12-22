@@ -10,7 +10,7 @@ Every version has exactly one section `### Bases`. It tells an installer, which 
 
 The other sections (`Added`, `Changed`, `Fixed`, `Removed`) are for people and have no fixed form.
 
-## [Unreleased]
+## [0.9.0] - 2026-12-22
 
 ### Bases
 
@@ -20,6 +20,21 @@ The other sections (`Added`, `Changed`, `Fixed`, `Removed`) are for people and h
 ### Added
 
 - The MCP tool `check`, and the `check` in the answer of `save_note`, carry `stale_readings`: the notes whose reading of the neighbours is behind them.
+
+### Changed
+
+- A link into a name that no base connected here declares is said in those words, in the notice at a save and in the title the reader gives the link; neither says that a base is missing from the machine.
+- The refusal of a path in `bases:` says to name the neighbour by the name it declares for itself.
+- The package's README starts at its heading, as npm shows it.
+
+### Fixed
+
+- A page builds from any working folder: the licences of what it embeds were looked for at a path joined to the working folder, and a run from a shallow folder failed.
+- The licence of an embedded package is read from that package's own folder, nested or placed by pnpm.
+
+### Removed
+
+- The design tokens no page reads: the spacing scale `--sp-1`…`--sp-10`, `--accent-strong`, `--accent-press` and `--motion-slow`.
 
 ## [0.8.0] - 2026-12-22
 
