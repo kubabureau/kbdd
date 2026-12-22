@@ -879,6 +879,10 @@ function wholePageOnly(){
   const taken = said(["spa", root]);
   ok("spa writes kb.html and nothing else",
      taken.code === 0 && readdirSync(join(root, ".kbdd")).sort().join() === "data,kb.html", taken.out);
+  /* The page shows the images its notes name from the project's files, and
+     it lies one folder down from the base's root. */
+  ok("and the page is told where the project's files are from it",
+     readFileSync(join(root, ".kbdd/kb.html"), "utf8").includes('"filesAt":"../"'));
 
   /* `.kbdd/kb.html` is ignored by git, but a committed link is checked out all
      the same. Written through, it would replace whatever file it leads to with

@@ -35,7 +35,7 @@ import { spaPage } from "./assemble.ts";
 import { writeAtomic } from "./atomic.ts";
 import { type Inspected, type Outcome, apply, inspect, sweep } from "./built.ts";
 import { REGISTRY_MADE, connect, disconnect, init, listing } from "./connections.ts";
-import { BUILT, BASE_FILE, REGISTRY, isBase, sameFile } from "./paths.ts";
+import { BUILT, BASE_FILE, REGISTRY, ROOT_FROM, isBase, sameFile } from "./paths.ts";
 import { baseAt, connected, declaring, isRegistry, marked, readOnlyAs, writable } from "./registry.ts";
 import { readBase } from "./read-base.ts";
 import { leadsOutside } from "./walk.ts";
@@ -373,7 +373,9 @@ async function spa(call: Invocation){
      whole, so an interrupted run leaves the old page and not half of one. */
   const away = leadsOutside(call.root, BUILT.spa);
   if (away) throw away;
-  writeAtomic(join(call.root, BUILT.spa), await spaPage(baseRead.payload));
+  /* The page is told where the project's files are from it, for the images
+     its notes show: it opens from a file, and the files lie around it. */
+  writeAtomic(join(call.root, BUILT.spa), await spaPage({ ...baseRead.payload, filesAt: ROOT_FROM.spa }));
   process.stdout.write(`${CHANGED}  ${BUILT.spa}\n`);
   return 0;
 }

@@ -34,6 +34,7 @@ An ADR records one choice in how the tool is built: the context, the options tha
 | [ADR-0023](ADR-0023-mit.md) | kbdd is released under MIT | accepted |
 | [ADR-0024](ADR-0024-a-stale-reading-is-not-drift.md) | A stale reading of the neighbours is not drift | accepted |
 | [ADR-0025](ADR-0025-a-link-names-its-section.md) | A link names its section, and the check follows it there | accepted |
+| [ADR-0026](ADR-0026-the-reader-shows-images.md) | The reader shows the images a note names | accepted |
 
 ## Rules
 

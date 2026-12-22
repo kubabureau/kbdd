@@ -476,6 +476,28 @@ function encoded(){
      resolveLink("", `${ENC}/Entity.md#поля`) === "Сущности/Entity.md");
 }
 
+/* An image is not a link: `![alt](x.md)` shows something and leads nowhere, so
+   the map draws no edge for it and the check asks nothing of it. A link whose
+   text is an image (a badge) is a link, and the image in it is not. The reader
+   reads both the same way (markdown.test.ts). */
+function imagesAreNotLinks(){
+  const targets = (text: string) => noteTargets("kb/a.md", text).map((t) => t.target);
+  ok("an image is no link", JSON.stringify(targets("![a note as an image](b.md) and ![](c.md)")) === "[]",
+     JSON.stringify(targets("![a note as an image](b.md) and ![](c.md)")));
+  ok("a link beside an image is still one", JSON.stringify(targets("![x](i.png) [b](b.md)")) === '["b.md"]');
+  ok("a link whose text is an image is a link, and the image is not",
+     JSON.stringify(targets("[![alt](img.md)](b.md)")) === '["b.md"]', JSON.stringify(targets("[![alt](img.md)](b.md)")));
+  ok("an escaped mark is text before a link", JSON.stringify(targets("\\![b](b.md)")) === '["b.md"]',
+     JSON.stringify(targets("\\![b](b.md)")));
+  ok("an image names no section either",
+     !placeTargets("kb/a.md", "![x](b.md#part) ![y](#here)").length, JSON.stringify(placeTargets("kb/a.md", "![x](b.md#part) ![y](#here)")));
+  const tmp = temporary("images-");
+  mkdirSync(join(tmp, "kb"), { recursive: true });
+  const broken = dangling(HELD, tmp, [{ path: "kb/a.md", body: "![x](missing.md) [![badge](i.png)](gone.md)" }]).broken;
+  ok("so the check reports the link of a badge and not an image",
+     JSON.stringify(broken) === '[["kb/a.md","gone.md"]]', JSON.stringify(broken));
+}
+
 /* A link that names a section names a heading of the note it leads to, by the
    rule the reader finds the heading by. A heading renamed is a note moved in
    small: every link to it opens the note and lands at its top, and nothing
@@ -531,6 +553,7 @@ function sectionsNamed(){
 parsing();
 encoded();
 checking();
+imagesAreNotLinks();
 sectionsNamed();
 outsideKnowledge();
 acrossBases();

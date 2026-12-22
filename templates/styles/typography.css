@@ -50,6 +50,12 @@
 /* A base this machine does not have. Muted rather than hidden: the link is
    right, the person is short a project, and the title says which. */
 #body a.wl.other.absent{color:var(--muted)}
+/* An image a note shows is never wider than the text it stands in, and keeps
+   its proportions; in a line, a badge sits on the middle of it. An image the
+   page cannot show is its alt in the colour of a dead link: the note names
+   something that is not here. */
+#body img{max-width:100%;height:auto;vertical-align:middle}
+#body .img.gone{color:var(--muted)}
 #body .mermaid-note{color:var(--muted);font-size:calc(var(--text-ui) * var(--reader-scale));font-style:italic;margin:.4em 0 1em}
 #body .task{list-style:none;margin-left:-1.3em}
 #body .task input{margin-right:.5em}

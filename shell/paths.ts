@@ -47,6 +47,19 @@ export const BUILT = {
   spa: `${KBDD}/kb.html`,
 };
 
+/* Where the base's root is from a built page, as the page writes an address
+   (`filesAt`, core/payload.ts): `kb.html` shows the images its notes name
+   from the project's own files. Derived from where the page is written, so
+   the two cannot part. */
+export const ROOT_FROM = {
+  spa: `${dirname(BUILT.spa).split("/").map(() => "..").join("/")}/`,
+};
+
+/* The action under which the server hands a page the project's images, at
+   `/<base>/<this>/<path>`. Here because the page's address of a file is a
+   layout too, written once for the route and for the page that is told it. */
+export const FILE_ROUTE = "file";
+
 /* What belongs to the machine rather than to any project.
  *
  * The connections base lives here because neither half of it is a fact about a

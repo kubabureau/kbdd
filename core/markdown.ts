@@ -9,7 +9,7 @@
  * hands them in as a `World`.
  */
 import { closesBlock, opensBlock } from "./block.ts";
-import { isExternal, LINK, linkTarget, linkText, NOTE_HREF, resolveLink, splitBase, urlOf } from "./links.ts";
+import { IMAGE, isExternal, LINK, linkTarget, linkText, NOTE_HREF, resolveLink, splitBase, urlOf } from "./links.ts";
 import { INLINE_CODE, closesFence, frontMatter, heading, opensFence, uncommented } from "./text.ts";
 import type { Say } from "./words/index.ts";
 
@@ -18,6 +18,11 @@ export interface World {
   /* A file of the project outside the declared knowledge: not a note
      to open, and not a broken link either. */
   hasFile(path: string): boolean;
+  /* The address a file of the project loads from in this page, for an image a
+     note shows; null when the page has no way to the file. The page's, because
+     only the page knows where it stands: behind a server, as a file inside
+     the base, or as a snapshot sent alone. */
+  fileSrc(path: string): string | null;
   graph(id: string): unknown;
   /* Where a neighbour answers: an address, null for closed, false for a base
      this machine does not have (ADR-0008). */
@@ -47,7 +52,7 @@ export interface World {
    a world: it has no words, because a default language would be English
    chosen for a page that may speak Russian, so the caller gives its own `say`. */
 export const NOWHERE: Omit<World, "say"> = {
-  hasNote: () => false, hasFile: () => false, graph: () => null, bases: {}, gone: null,
+  hasNote: () => false, hasFile: () => false, fileSrc: () => null, graph: () => null, bases: {}, gone: null,
   schemes: new Set(["http", "https", "mailto"]), mermaidNote: null,
   /* No note here, so no address of one is ever asked for. */
   noteHref: (path) => { throw new Error(`a world with no notes has no address for ${path}`); },
@@ -160,9 +165,50 @@ function anchor(t: string, u: string, base: string, world: World): string {
     : `<a class="wl dead"${world.gone ? ` title="${esc(world.gone)}"` : ""}>${t}</a>`;
 }
 
+/* Where an image may load from besides the project's own files: the web, and
+   the note itself as `data:image/`. A list of what is allowed, not of what is
+   refused. An `<img>` runs nothing whatever it is handed, an SVG included, so
+   the list is not what keeps a script out; it keeps the page from asking the
+   machine for `file:` or another application's scheme while a note is only
+   being read. `data:image/` is here because it is the one image that needs
+   nothing but the note: it shows in a page opened from a file, with no
+   network, and in a snapshot sent alone. A remote image that cannot be
+   reached does not load, and the browser says its alt. */
+const loads = (url: string) => /^https?:/i.test(url) || /^data:image\//i.test(url);
+
+/* One image as HTML, from its alt and its source as the note writes them.
+   A source with no scheme is a file of the project, found from the note as a
+   link is found, and loaded from where the page says the files are. An image
+   the page cannot show is its alt, said as text. */
+function image(alt: string, src: string, base: string, world: World): string {
+  const said = esc(alt);
+  const gone = `<span class="img gone">${said}</span>`;
+  /* By the rule a link's address is refused by, above. */
+  if (/[\u0000-\u001f\u007f\\]/.test(src)) return gone;
+  let at: string | null;
+  if (isExternal(src)) at = loads(urlOf(src)) ? urlOf(src) : null;
+  else {
+    const path = resolveLink(base || "", src);
+    at = path ? world.fileSrc(path) : null;
+  }
+  return at === null ? gone : `<img src="${esc(at)}" alt="${said}">`;
+}
+
 function inline(src: string, base: string, world: World){
   const code: string[] = [];
   let s = src.replace(INLINE_CODE, (_, _run: string, c: string) => { code.push(c); return "\u0000" + (code.length - 1) + "\u0000"; });
+  /* Images first, by the order the link layer reads in (`IMAGE`, links.ts):
+     what is left of a badge is a link whose text is the image set aside. The
+     alt goes into an attribute, so nothing set aside is put back inside it:
+     code in it is its text, and no control character stays, a marker typed
+     into the note by hand included. */
+  const images: string[] = [];
+  s = s.replace(IMAGE, (...m: string[]) => {
+    const alt = linkText(m[1]).replace(/\u0000(\d+)\u0000/g, (_, i: string) => code[+i] ?? "")
+      .replace(/[\u0000-\u001f\u007f]/g, "");
+    images.push(image(alt, linkTarget(m), base, world));
+    return "\u0002" + (images.length - 1) + "\u0002";
+  });
   /* A link is set aside as soon as it is HTML, and emphasis runs on the text
      around it: run over the HTML, a `*` or `~~` in an address or a title
      becomes markup inside the attribute. Found before the text is escaped,
@@ -173,7 +219,8 @@ function inline(src: string, base: string, world: World){
     links.push(anchor(emphasis(esc(linkText(m[1]))), esc(linkTarget(m)), base, world));
     return "\u0001" + (links.length - 1) + "\u0001";
   });
-  s = emphasis(esc(s)).replace(/\u0001(\d+)\u0001/g, (_, i: string) => links[+i]);
+  s = emphasis(esc(s)).replace(/\u0001(\d+)\u0001/g, (_, i: string) => links[+i])
+    .replace(/\u0002(\d+)\u0002/g, (_, i: string) => images[+i] ?? "");
   return s.replace(/\u0000(\d+)\u0000/g, (_, i: string) => `<code>${esc(code[+i])}</code>`);
 }
 

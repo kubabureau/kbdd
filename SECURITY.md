@@ -11,13 +11,15 @@ kbdd runs on one person's machine, with that person's rights. It reads and write
 - **An agent may do less than a person.** An agent reads text it did not write, and a prompt injected into that text can steer it. So the MCP tools refuse to declare or write a hidden path or an instruction file of an agent, such as `CLAUDE.md` or `AGENTS.md`, and refuse to lift a read-only mark ([ADR-0012](kb/02-decisions/ADR-0012-read-only-connection.md)).
 - **A base can be connected read-only.** Every tool then refuses to write into it on this machine.
 - **A file is replaced whole or not at all.** A write goes to a new file beside the target and is renamed into place, so a crash leaves the old file. The new file takes the mode of the file it replaces.
-- **A note is text, not code.** The reader shows the HTML in a note as text, and it does not open a `javascript:` link.
-- **A built page asks the network for nothing.** `kb.html` holds its scripts and styles, and a test opens it and fails on any request that leaves the file.
+- **A note is text, not code.** The reader shows the HTML in a note as text, and it does not open a `javascript:` link. An image that a note names loads from the web, from the note itself (`data:image/`) or from a file of the project, and any other source shows its alt ([ADR-0026](kb/02-decisions/ADR-0026-the-reader-shows-images.md)).
+- **The server hands a page only images, and only from inside an open base.** A path that leaves the base, by its spelling or through a symbolic link, is answered as a file that is not there. An image goes out in a sandbox, so an SVG opened by its address runs nothing, and a page of another site is not given it to show.
+- **A built page asks the network for nothing of its own.** `kb.html` holds its scripts and styles, and a test opens it and fails on any request that leaves the file. The page asks the web for one thing only: an image that a note names there, when that note is read.
 - **The installed package has one dependency**, `yaml`, which has none of its own, and neither has an install script.
 
 ## What it leaves to you
 
 - **Who can reach the server.** On an address other than loopback, everyone on that network can write to your bases.
+- **Which images your notes name.** A note that shows an image from the web tells that host when the note is read, as any page that shows the image does.
 - **What you connect.** A base that another person wrote is data to kbdd. An agent that reads it through the MCP tools reads that person's text, and the refusals above narrow what the text can make the agent do; they do not remove the risk.
 - **The machine.** A program that already runs with your rights can change your notes without kbdd.
 

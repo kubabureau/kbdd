@@ -228,6 +228,8 @@ A last argument that is not an option names another connections base to serve in
 
 A base is served at `/<name>`, by the word it is connected under. The server keeps five words for itself — `atlas`, `bases`, `events`, `folders` and `inside` — and refuses them as connection words. A base that declares one of them as its name is connected under a word from its folder.
 
+The reader shows the images a note names, `![alt](src)`: from the web, from the note itself (`data:image/`), and from a file of the project, which the server hands the page at `/<name>/file/<path>` and `kb.html` loads from the folder around it ([ADR-0026](kb/02-decisions/ADR-0026-the-reader-shows-images.md)). Any other source shows the image's alt.
+
 By default it answers only on `127.0.0.1`.
 
 The server has no password and no accounts: anything that reaches it can edit notes, connect bases and open folders on this machine. The address itself is the boundary: a private network is a boundary, `0.0.0.0` in a café is not. When it starts on anything other than loopback, the server prints each address it answers on, and that there is no password. It answers to an address or to `localhost`, not to another name, and it refuses a request that a page of another site sends. [SECURITY.md](SECURITY.md) says what else the tool guards and how to report a vulnerability.

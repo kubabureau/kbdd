@@ -55,6 +55,7 @@ export const PORT = {
   language: 6700,
   touch: 6800,
   readOnly: 6900,    // a base this machine connected read-only (ADR-0012)
+  images: 7000,      // a base whose notes show images of the project
 };
 
 export const ROOT = fileURLToPath(new URL("../", import.meta.url));

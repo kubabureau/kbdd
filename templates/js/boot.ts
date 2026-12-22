@@ -44,7 +44,7 @@ let idleLine = "";
    the host, which a save keeps current. */
 configureMarkdown({ hasNote: (path: string) => !!host.note(path), hasFile: (path: string) => host.hasFile(path),
                     graph: (id: string) => DATA.graphs[id],
-                    bases: DATA.bases ?? {}, snapshot: !!DATA.snapshot });
+                    bases: DATA.bases ?? {}, snapshot: !!DATA.snapshot, filesAt: DATA.filesAt ?? null });
 
 /* The plane the address asks for, if the page has it. */
 const asked = arrived();

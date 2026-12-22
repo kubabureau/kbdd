@@ -10,7 +10,8 @@ import { sayer } from "../core/words/index.ts";
 import { ok, report } from "./harness.ts";
 
 const NOTE = "Схема — она же интерактивна на карте слева.";
-const reader = (over = {}) => ({ hasNote: () => false, hasFile: () => false, graph: () => null, bases: {}, gone: null,
+const reader = (over = {}) => ({ hasNote: () => false, hasFile: () => false, fileSrc: (): string | null => null,
+                                 graph: () => null, bases: {}, gone: null,
                                  schemes: null, mermaidNote: NOTE, say: sayer("en"),
                                  noteHref: (path: string) => `?note=${encodeURIComponent(path)}`, ...over });
 
@@ -69,6 +70,88 @@ function placesOfANote(){
   ok("a heading in code, in a comment or in a list item is not",
      !found.has("in-code") && !found.has("in-a-comment") && !found.has("in-a-list"), JSON.stringify([...found]));
   ok("a note with no heading has no place", places(samples[2]).size === 0);
+}
+
+/* An image a note shows: `![alt](src)`. It loads from the web, from the note
+   itself (`data:image/`), or from a file of the project the page has a way
+   to; anything else is the alt text, said as text. An `<img>` runs nothing,
+   so the rule is about where a page may load from, and about never letting
+   the note's text out of an attribute. */
+function images(){
+  const world = reader({ hasNote: (p: string) => p === "kb/b.md",
+                         fileSrc: (p: string) => `/files/${p.split("/").map(encodeURIComponent).join("/")}` });
+  const shown = (src: string, base = "kb/a.md") => md(src, base, world);
+  ok("an image from the web is an image, with its alt",
+     shown("![The map](https://example.com/a.png)") === '<p><img src="https://example.com/a.png" alt="The map"></p>',
+     shown("![The map](https://example.com/a.png)"));
+  ok("no mark of the syntax is left beside it", !shown("see ![m](http://example.com/a.png) here").includes("!"),
+     shown("see ![m](http://example.com/a.png) here"));
+  ok("a host with no scheme is the web", shown("![m](//example.com/a.png)").includes('<img src="https://example.com/a.png" alt="m">'));
+  ok("an image may have no alt", shown("![](https://example.com/a.png)").includes('<img src="https://example.com/a.png" alt="">'),
+     shown("![](https://example.com/a.png)"));
+  ok("the forms of a link's destination are an image's too",
+     shown('![m](<https://example.com/a b.png> "A title")').includes('<img src="https://example.com/a b.png" alt="m">'),
+     shown('![m](<https://example.com/a b.png> "A title")'));
+  ok("an image held in the note itself is shown",
+     shown("![dot](data:image/png;base64,iVBORw0KGgo=)").includes('<img src="data:image/png;base64,iVBORw0KGgo=" alt="dot">'),
+     shown("![dot](data:image/png;base64,iVBORw0KGgo=)"));
+  /* Not a list of what is dangerous: a list of where an image loads from, and
+     nothing else is one. */
+  for (const src of ["javascript:alert(1)", "JavaScript:alert(1)", "data:text/html,<script>alert(1)</script>",
+                     "data:text/html;base64,PHNjcmlwdD4=", "file:///etc/passwd", "obsidian://open?vault=x",
+                     "other:img/a.png", "\u0001javascript:alert(1)", "/\\evil.example/a.png", "\\\\evil.example\\a.png"]){
+    const html = shown(`![the alt](${src})`);
+    ok(`${JSON.stringify(src)} is no image, and its alt is said as text`,
+       !html.includes("<img") && html.includes('<span class="img gone">the alt</span>'), html);
+  }
+
+  /* A source with no scheme is a file of the project, found from the note as a
+     link is, and loaded from wherever the page says its files are. */
+  ok("a relative source is a file of the project, found from the note",
+     shown("![m](img/map.png)").includes('<img src="/files/kb/img/map.png" alt="m">'), shown("![m](img/map.png)"));
+  ok("and from the folder above it", shown("![m](../docs/map.png)").includes('<img src="/files/docs/map.png" alt="m">'));
+  ok("an encoded name is the file's name, encoded once by the page",
+     shown("![m](my%20map.png)").includes('<img src="/files/kb/my%20map.png" alt="m">'), shown("![m](my%20map.png)"));
+  ok("a source that climbs out of the base is no image",
+     !shown("![m](../../map.png)").includes("<img") && !shown("![m](%2E%2E/%2E%2E/map.png)").includes("<img"));
+  ok("nor one from the root of the server", !shown("![m](/atlas.png)").includes("<img"), shown("![m](/atlas.png)"));
+  ok("a page with no way to the files says the alt",
+     md("![the map](img/map.png)", "kb/a.md", reader()) === '<p><span class="img gone">the map</span></p>',
+     md("![the map](img/map.png)", "kb/a.md", reader()));
+
+  /* The alt is the note's text in an attribute: escaped, and nothing the
+     parser sets aside is put back inside it. */
+  ok("the alt is escaped", shown('![a "q" <b> & c](https://example.com/a.png)')
+       .includes('alt="a &quot;q&quot; &lt;b&gt; &amp; c"'), shown('![a "q" <b> & c](https://example.com/a.png)'));
+  ok("code in the alt is its text", shown("![the `kbdd` map](https://example.com/a.png)").includes('alt="the kbdd map"'),
+     shown("![the `kbdd` map](https://example.com/a.png)"));
+  ok("emphasis does not reach into the address",
+     shown("*a* ![m](https://example.com/a_b_c*d*~~e~~.png) *b*").includes('src="https://example.com/a_b_c*d*~~e~~.png"'),
+     shown("*a* ![m](https://example.com/a_b_c*d*~~e~~.png) *b*"));
+  for (const written of ["![a [b](onerror=alert(1)//.html) d](x.png)", "![\u00010\u0001](x.png) [l](https://example.com/\"onerror=alert(1))",
+                         "![\u00020\u0002 \u00000\u0000](x.png) `c` ![x](y.png)", "![a](x.png\"onerror=alert(1))",
+                         "![a](https://example.com/x.png\"onerror=alert(1))",
+                         /* A marker of the parser's own, typed by hand so that taking one out leaves another. */
+                         "![\u0000\u00005\u00000\u0000](x.png) `<c>`"]){
+    const html = shown(written);
+    ok(`${JSON.stringify(written)} puts no attribute of its own on an image`,
+       [...html.matchAll(/<img[^>]*>/g)].every((m) => /^<img src="[^"]*" alt="[^"]*">$/.test(m[0])) && !/alt="[^"]*</.test(html), html);
+  }
+  ok("an image shown as code is code", shown("`![m](a.png)`") === "<p><code>![m](a.png)</code></p>", shown("`![m](a.png)`"));
+
+  /* A badge: an image as the text of a link. */
+  ok("an image inside a link is an image in a link",
+     shown("[![CI](https://example.com/badge.svg)](https://example.com/ci)")
+       === '<p><a href="https://example.com/ci" target="_blank" rel="noopener"><img src="https://example.com/badge.svg" alt="CI"></a></p>',
+     shown("[![CI](https://example.com/badge.svg)](https://example.com/ci)"));
+  ok("and the link may lead to a note",
+     shown("[![m](m.png)](b.md)").includes('data-wl="kb/b.md"><img src="/files/kb/m.png" alt="m"></a>'), shown("[![m](m.png)](b.md)"));
+  ok("an image that cannot be shown keeps its link",
+     shown("[![CI](javascript:alert(1))](https://example.com/ci)")
+       .includes('rel="noopener"><span class="img gone">CI</span></a>'), shown("[![CI](javascript:alert(1))](https://example.com/ci)"));
+  ok("images in a table cell and in a heading are images",
+     shown("| a |\n|---|\n| ![m](m.png) |").includes('<td><img src="/files/kb/m.png" alt="m"></td>')
+     && shown("# T ![m](m.png)").includes('<img src="/files/kb/m.png" alt="m"></h1>'), shown("# T ![m](m.png)"));
 }
 
 function links(){
@@ -244,6 +327,19 @@ async function page(){
   const linked = render("[a](kb/a%20b.md#Part)", "", sayer("en"));
   ok("a note's link carries the page's own address of it",
      linked.includes('href="?note=kb%2Fa%20b.md#part" data-wl="kb/a b.md" data-at="part"'), linked);
+  /* An image of the project loads from where the page was told its files
+     answer: each name of the path encoded once, the slashes kept. A page told
+     nothing has no way to the files and says the alt. */
+  const drawn = () => render("![m](../docs/my%20map%231.png)", "kb/a.md", sayer("en"));
+  ok("a page told nothing about the files shows an image's alt", drawn() === '<p><span class="img gone">m</span></p>', drawn());
+  configureMarkdown({ hasNote: () => false, hasFile: () => false, graph: () => null, filesAt: "/base/file/" });
+  ok("a served page loads an image of the project from the server's route",
+     drawn() === '<p><img src="/base/file/docs/my%20map%231.png" alt="m"></p>', drawn());
+  configureMarkdown({ hasNote: () => false, hasFile: () => false, graph: () => null, filesAt: "../" });
+  ok("and a page opened from a file, from the folder above it",
+     drawn() === '<p><img src="../docs/my%20map%231.png" alt="m"></p>', drawn());
+  configureMarkdown({ hasNote: () => false, hasFile: () => false, graph: () => null });
+  ok("and a page told again, without them, has none", drawn().includes("img gone"), drawn());
   ok("the place an address names is read by the same rule", sectionAsked("#The%20Part") === "the-part");
   ok("and an address that names none names none", sectionAsked("") === undefined && sectionAsked("#") === undefined);
 }
@@ -252,6 +348,7 @@ links();
 notes();
 headings();
 placesOfANote();
+images();
 files();
 fences();
 emphasis();
