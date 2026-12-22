@@ -1,6 +1,6 @@
 {
   "name": "@kubabureau/kbdd",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Keep the notes and their diagrams in step with one source of truth.",
   "keywords": [
     "knowledge-base",
