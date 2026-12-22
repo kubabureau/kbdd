@@ -168,6 +168,7 @@ flowchart LR
     core_compose -- "imports" --> core_spa
     core_entities -- "imports" --> core_graph
     core_entities -- "imports" --> core_block
+    core_measures -- "imports" --> core_block
     core_measures -- "imports" --> core_links
     core_mermaid -- "imports" --> core_graph
     core_mermaid -- "imports" --> core_links

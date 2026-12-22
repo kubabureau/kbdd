@@ -130,6 +130,7 @@ relations:
   - {type: imports, from: core-compose, to: core-spa}
   - {type: imports, from: core-entities, to: core-graph}
   - {type: imports, from: core-entities, to: core-block}
+  - {type: imports, from: core-measures, to: core-block}
   - {type: imports, from: core-measures, to: core-links}
   - {type: imports, from: core-mermaid, to: core-graph}
   - {type: imports, from: core-mermaid, to: core-links}
