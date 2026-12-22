@@ -94,9 +94,10 @@ const TEMPLATES = join(ROOT, "templates");
 for (const name of readdirSync(TEMPLATES).filter((n) => n.endsWith(".html")))
   cpSync(join(TEMPLATES, name), join(OUT, "templates", name));
 cpSync(join(TEMPLATES, "styles"), join(OUT, "templates", "styles"), { recursive: true });
-// The root README is a note of the base and opens with front matter; npm shows
-// the README as the package's page, so the copy starts at its heading.
-writeFileSync(join(OUT, "README.md"), readFileSync(join(ROOT, "README.md"), "utf8").replace(/^---\n[\s\S]*?\n---\n+/, ""));
+// npm shows the README as the package's page, and front matter there reads as
+// text. The root README writes none (the conventions of the base), so the copy
+// is the file as it is, and the package's test holds that it starts at its heading.
+cpSync(join(ROOT, "README.md"), join(OUT, "README.md"));
 // MIT asks that its notice travel with every copy, and the package is one (ADR-0023).
 cpSync(join(ROOT, "LICENSE"), join(OUT, "LICENSE"));
 // The package is a copy of what its page embeds too, and those notices go with it.

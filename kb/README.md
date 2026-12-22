@@ -1,9 +1,9 @@
 ---
 type: index
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
-# KBDD — the tool's own base
+# kbdd — the tool's own base
 
 This base holds the decisions about how the tool is built, the rules by which the base is kept, and the notes on how the tool is used. It is the second corpus of the repository: the code lies one level up, and the notes lie here.
 
@@ -11,7 +11,7 @@ The base is also a working example. It is kept with the tool it describes, and `
 
 ## What the base reads
 
-The base declares three paths as knowledge in `.kbdd/data/base.yaml`: this folder, and `README.md` and `CLAUDE.md` at the repository's root. `README.md` says how to install and use the tool. `CLAUDE.md` says how to change it; it is written for a coding agent, and reads as well for a person.
+The base declares five paths as knowledge in `.kbdd/data/base.yaml`: this folder, and four files at the repository's root. `README.md` says how to install and use the tool. `CONTRIBUTING.md` says how to install it from source, how its code is laid out and which checks a change must pass. `SECURITY.md` says what the tool guards and how to report a vulnerability. `CLAUDE.md` holds the conventions for a change; it is written for a coding agent, and reads as well for a person.
 
 There is one data layer: the module map, `.kbdd/data/entities/kbdd.yaml`, with its vocabulary in `.kbdd/data/schema/kbdd.yaml`. A test checks it against the sources, because an architecture diagram that nobody checks lies. Everything else is notes.
 

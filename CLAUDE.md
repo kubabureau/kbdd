@@ -1,9 +1,9 @@
 ---
 type: meta
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
-# KBDD — repository context
+# kbdd — repository context
 
 A tool that keeps notes and their diagrams in agreement with one source of truth. The repository holds two things, and they must not be confused: **the tool's code** — `core/`, `shell/`, `templates/` — and **its own base**, a second corpus, in `kb/`.
 
@@ -73,7 +73,7 @@ Four Onion rings, and every import arrow points inward ([ADR-0015](kb/02-decisio
 
 There are three shells — CLI, server and MCP — and none of them holds a rule of its own. What they share lives in four modules, and all four are data, with no printing and no exit code: `shell/built.ts` — what a base must be, `shell/connections.ts` — what is connected on this machine and what that changes, `shell/knowledge.ts` — what a base reads as knowledge and what that changes, `shell/notes.ts` — what a note must meet before it is written, for the agent's write and the page's save alike. `connections.ts` and `knowledge.ts` sit side by side rather than in one module: the registry is a file about the machine, the config is the project's statement about itself, and they differ both in owner and in reading rule. Printing is the CLI's business, the list for the agent is MCP's; the answer is one and is computed once. A refusal is raised as an exception: it must stop the write, and what to turn it into — a 400, a line on stderr or an error result of a tool — is the shell's decision.
 
-The tables of modules are in [README.md](README.md), and the module map is drawn in [how the tool is built](kb/00-meta/architecture.md).
+The tables of modules are in [CONTRIBUTING.md](CONTRIBUTING.md#structure), and the module map is drawn in [how the tool is built](kb/00-meta/architecture.md).
 
 **The page is planes behind one seam** ([ADR-0017](kb/02-decisions/ADR-0017-the-page-is-planes.md)). The only seam between the page and a plane is `host` (`templates/page/host.ts`): the notes, the filter, the events “open” and “show”, `reading` — which note the reader shows — and the status. A plane is not handed all of it, but the type `PlaneHost`, without the page's writers: only the page itself can save a note, set the filter and change the note being read, and a plane that reaches for them does not compile. A plane is `project(payload)` in domain and `mount(el, model, host)`, which returns `Mounted` with a mandatory `unmount`; the contract is `templates/page/plane.ts`.
 
@@ -111,7 +111,7 @@ A plane asks `host` for DOM that is not its own (`corner`, `inset`, `inPanel`); 
 
 ## Language
 
-Everything is written in English: the notes of the base, this file, the README, code, file names, identifiers, schema fields, commits, and the comments in code and in YAML.
+Everything is written in English: the notes of the base, this file, the README and the other files at the root, code, file names, identifiers, schema fields, commits, and the comments in code and in YAML.
 
 **Strings in code fall into two kinds** ([ADR-0019](kb/02-decisions/ADR-0019-words-and-languages.md)). What goes into an artefact — interface text, section labels — lives in `core/words/`, in English and in Russian, both first-class: a person reads it. What goes to the terminal — CLI messages and errors — is in English, like the code. Data that the CLI prints back stays as it is in the data. Translating a string literal along with the comment next to it is a mistake in both directions.
 
