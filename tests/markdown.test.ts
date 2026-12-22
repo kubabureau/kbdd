@@ -146,6 +146,15 @@ function headingRule(){
   ok("closing hashes are not shown, nor in the id", md("## Name ##", "", reader()) === '<h2 id="section-name">Name</h2>', md("## Name ##", "", reader()));
   ok("a hash inside the name stays", md("# C# notes", "", reader()).includes(">C# notes</h1>"), md("# C# notes", "", reader()));
   ok("a hash with no space is a paragraph", md("#tag", "", reader()) === "<p>#tag</p>");
+  /* A heading that writes its own id is the place of that id, not of its
+     text, and the id is not shown. Read by the rule a link's section is read
+     by, so a link written as the id finds it in any case. */
+  const own = md("### AD-1: Two phases {#AD.1}\n\n### Other {#AD.1}\n\n## {#bare}\n", "", reader());
+  ok("a heading's own id is its place, and is not shown", own.includes('<h3 id="section-ad1">AD-1: Two phases</h3>'), own);
+  ok("a second one alike is told apart", own.includes('<h3 id="section-ad1-1">Other</h3>'), own);
+  ok("a heading that is an id alone is a place with no text", own.includes('<h2 id="section-bare"></h2>'), own);
+  ok("an id of marks alone names nothing, so the text is the place",
+     md("## Name {#!!}", "", reader()) === '<h2 id="section-name">Name</h2>', md("## Name {#!!}", "", reader()));
 }
 
 function diagrams(){

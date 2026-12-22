@@ -54,7 +54,7 @@ function sections(){
 /* One heading rule for the reader, a section and a title: closing hashes
    are not part of the name anywhere. */
 function headings(){
-  ok("a heading has its level and its name", JSON.stringify(heading("## Name")) === JSON.stringify({ level: 2, name: "Name" }));
+  ok("a heading has its level and its name", JSON.stringify(heading("## Name")) === JSON.stringify({ level: 2, name: "Name", id: null }));
   ok("closing hashes are not part of the name", heading("# Name ##")?.name === "Name", JSON.stringify(heading("# Name ##")));
   ok("a hash without a space is no heading", heading("#hash") === null);
   ok("seven hashes are no heading", heading("####### x") === null);
@@ -67,6 +67,24 @@ function headings(){
   ok("the title drops closing hashes", title("# Name #\n") === "Name");
   ok("an empty heading is no title", title("# \n# Named\n") === "Named");
   ok("no heading, no title", title("text\n") === null);
+
+  /* An id a heading writes for itself, `{#id}` at its end, as Pandoc, kramdown
+     and MkDocs read it: it is not part of the name, so the reader does not
+     show it, a title does not carry it and a required section is found
+     under its heading. */
+  const own = heading("### AD-1: Two phases {#ad-1}");
+  ok("a heading's own id is read apart from its name", own?.name === "AD-1: Two phases" && own.id === "ad-1", JSON.stringify(own));
+  ok("a heading that writes none has none", heading("## Plain")?.id === null, JSON.stringify(heading("## Plain")));
+  ok("the id follows closing hashes too", JSON.stringify(heading("## Name ## {#n}")) === '{"level":2,"name":"Name","id":"n"}',
+     JSON.stringify(heading("## Name ## {#n}")));
+  ok("braces that are not an id at the end stay in the name",
+     heading("## Use {#id} here")?.name === "Use {#id} here" && heading("## Set {a: 1}")?.name === "Set {a: 1}"
+     && heading("## Empty {#}")?.name === "Empty {#}" && heading("## Two {#a b}")?.name === "Two {#a b}",
+     JSON.stringify([heading("## Use {#id} here"), heading("## Set {a: 1}"), heading("## Empty {#}"), heading("## Two {#a b}")]));
+  ok("an id shown as code is the name", heading("## The form `{#id}`")?.name === "The form `{#id}`" && heading("## The form `{#id}`")?.id === null);
+  ok("a title does not carry the id", title("# Name {#top}\n") === "Name", String(title("# Name {#top}\n")));
+  ok("a section is found under a heading that writes an id",
+     section("## Closed by {#closed-by}\n\nx\n", "Closed by") === "\n\nx\n", JSON.stringify(section("## Closed by {#closed-by}\n\nx\n", "Closed by")));
 }
 
 /* The keys the tool reads are plain scalars, so the parser is exact about

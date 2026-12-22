@@ -183,12 +183,15 @@ export function md(src: string, base: string, world: World): string {
   return blocks(uncommented(body).split("\n"), body.split("\n"), base, world, new Map());
 }
 
-/* A heading's text as a place: its marks dropped — a link's address, code's
-   backticks, emphasis — and the rest by the rule a link's section is read by.
-   `seen` counts the places of one note, so a second «Intro» is `intro-1`. */
-function placeOf(text: string, seen: Map<string, number>): string {
-  const plain = text.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*~]/g, "");
-  const place = slug(plain);
+/* A heading as a place. The id it writes for itself (`{#id}`, text.ts) when it
+   writes one; otherwise its text with its marks dropped — a link's address,
+   code's backticks, emphasis. Either by the rule a link's section is read by,
+   so a link finds an id written in another case too; an id that names nothing
+   by that rule leaves the text. `seen` counts the places of one note, so a
+   second «Intro» is `intro-1`. */
+function placeOf(h: { name: string; id: string | null }, seen: Map<string, number>): string {
+  const plain = h.name.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*~]/g, "");
+  const place = (h.id !== null && slug(h.id)) || slug(plain);
   const times = seen.get(place) ?? 0;
   seen.set(place, times + 1);
   return times ? `${place}-${times}` : place;
@@ -234,7 +237,7 @@ function blocks(lines: string[], raw: string[], base: string, world: World, seen
     if (!line.trim()){ i++; continue; }
     const h = heading(line);
     if (h){
-      out.push(`<h${h.level} id="${esc(headingId(placeOf(h.name, seen)))}">${inline(h.name, base, world)}</h${h.level}>`);
+      out.push(`<h${h.level} id="${esc(headingId(placeOf(h, seen)))}">${inline(h.name, base, world)}</h${h.level}>`);
       i++;
       continue;
     }
