@@ -81,6 +81,9 @@ export async function vendor(){
     + VENDOR.map((m) => `  ${JSON.stringify(m)}: require(${JSON.stringify(m)}),`).join("\n") + "\n};\n";
   const built = await (await esbuild()).build({
     stdin: { contents, resolveDir: TOOL, loader: "js" },
+    // The metafile names its inputs relative to this folder, and the licences
+    // are read beside them: from the tool, not from wherever kbdd was started.
+    absWorkingDir: TOOL,
     bundle: true, format: "iife", minify: true, legalComments: "eof", define: NODE_ENV, write: false,
     metafile: true,
   });

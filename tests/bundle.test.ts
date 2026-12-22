@@ -151,6 +151,20 @@ async function vendored(){
      && found.get("scheduler") === "node_modules/react-dom/node_modules/scheduler"
      && found.size === 3, JSON.stringify([...found]));
 
+  /* The tool runs from any folder: `kbdd serve` from a person's home, a test
+     from its temporary project. The licences are found beside the packages
+     whatever the working folder is. */
+  // The root: a relative path from there does not fold back into the tool by chance.
+  const elsewhere = "/";
+  let fromAnywhere = "";
+  try {
+    fromAnywhere = execFileSync(process.execPath, ["-e",
+      `import(${JSON.stringify(join(TOOL, "shell", "bundler.ts"))}).then(async (m) => `
+      + `process.stdout.write(String((await m.vendor()).includes("Meta Platforms"))))`],
+      { cwd: elsewhere, encoding: "utf8" });
+  } catch (err){ fromAnywhere = String((err as Error).message).slice(0, 300); }
+  ok("the vendor is built with its licences from any working folder", fromAnywhere === "true", fromAnywhere);
+
   /* The page's own modules are kbdd's code under kbdd's licence, and they
      travel the same way. So every page's script carries kbdd's LICENSE whole
      and once: in the page's own part, so a page with no React carries it too. */
