@@ -182,6 +182,33 @@ export function noteTargets(base: string, text: string, bases: Bases = {}): Link
   return out;
 }
 
+/* A link that names a section, and the note the section is looked for in. */
+export interface PlaceTarget { target: string; resolved: string | null; fragment: string }
+
+/* Every link in the prose that names a section of a note of this base: of
+   another note (`b.md#part`) or of the note itself (`#part`), where
+   `resolved` is that note. The fragment is as written; which heading it means
+   is the reader's rule (`sectionOf` in markdown.ts), not a rule about links.
+
+   A link into another base is not here: `neighbour:` is shaped as a scheme
+   and goes out with the web, declared or not. The reader opens the
+   neighbour's page at the note and drops the section (markdown.ts), so there
+   the section is not a place the link is followed to, and a note of another
+   base is not read to check a link of this one. */
+export function placeTargets(base: string, text: string): PlaceTarget[] {
+  const out: PlaceTarget[] = [];
+  for (const m of prose(text).matchAll(LINK)){
+    const target = linkTarget(m);
+    const hash = target.indexOf("#");
+    if (hash < 0) continue;
+    const fragment = target.slice(hash + 1);
+    if (hash === 0){ out.push({ target, resolved: base, fragment }); continue; }
+    if (!NOTE_HREF.test(target) || isExternal(target)) continue;
+    out.push({ target, resolved: resolveLink(base, target), fragment });
+  }
+  return out;
+}
+
 /* The links inside one named section of a note, and `null` when the note has no
    such section at all.
  *

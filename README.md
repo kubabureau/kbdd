@@ -184,6 +184,8 @@ kbdd check --all   # 1 if any base is red; 2 if any base cannot be read
 kbdd build --all   # rebuild everything connected, without stopping at a failure
 ```
 
+A link is checked as far as it names: `[x](note.md#heading)` is broken when the note is there and has no such heading, and `kbdd check` says under its lines how many of them lack only the section ([ADR-0025](kb/02-decisions/ADR-0025-a-link-names-its-section.md)).
+
 A base that the registry names but that is not on disk is marked `absent` and does not affect the exit code: on another machine, not everything is connected ([ADR-0008](kb/02-decisions/ADR-0008-unverifiable-is-not-broken.md)).
 
 A reading of the neighbours that is behind them is not drift ([ADR-0024](kb/02-decisions/ADR-0024-a-stale-reading-is-not-drift.md)). A base may hold a measurement, a table of numbers about its neighbours that a build writes into a note; the connections base counts the notes and links of every connected base this way. Such a table changes when a neighbour changes, with no change in the base that holds it. So `kbdd check` names the note with `stale` and the command that refreshes it, `kbdd build <name>`, and it does not affect the exit code. A diagram that differs from the base's own data is drift, as before.

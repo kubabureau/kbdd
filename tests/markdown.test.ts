@@ -5,7 +5,7 @@
  * The reader's world knows the base: which notes exist, which blocks have a
  * diagram, where the neighbours answer. */
 import "./machine-guard.ts";
-import { headingId, md, slug } from "../core/markdown.ts";
+import { headingId, md, places, slug } from "../core/markdown.ts";
 import { sayer } from "../core/words/index.ts";
 import { ok, report } from "./harness.ts";
 
@@ -47,6 +47,28 @@ function headings(){
   ok("one inside a quote is counted with the rest", quoted.includes('id="section-a-1"'), quoted);
   ok("a link's section reads by the same rule", slug("The Part") === "the-part" && slug("the-part") === "the-part");
   ok("the reader finds a section by the id its heading carries", headingId("intro") === "section-intro");
+}
+
+/* The places of a note are asked without a page, by `kbdd check`: they are the
+   ids the reader gives the headings, found by the one walk, so a section the
+   check calls missing is one the reader does not find. */
+function placesOfANote(){
+  const samples = [
+    "# Intro\n\n## The *Part* `two`!\n\n## Раздел первый\n\n# Intro\n",
+    "---\ntitle: x\n---\n# A\n\n> # A\n>\n> ## In a quote\n\n```\n# In code\n```\n\n<!--\n# In a comment\n-->\n\n- # In a list\n\n## Closed ##\n",
+    "No heading at all.\n",
+    "## [A link](b.md) and ~~struck~~\n\n| # not | a heading |\n|---|---|\n\ntext\n# After text\n",
+  ];
+  for (const [i, text] of samples.entries()){
+    const shown = [...md(text, "", reader()).matchAll(/<h[1-6] id="section-([^"]*)">/g)].map((m) => m[1]);
+    ok(`the places of sample ${i + 1} are the ids its headings carry in the reader`,
+       JSON.stringify([...places(text)]) === JSON.stringify(shown) , `${JSON.stringify([...places(text)])} vs ${JSON.stringify(shown)}`);
+  }
+  const found = places(samples[1]);
+  ok("a heading in a quote is a place, and a second one alike is told apart", found.has("a") && found.has("a-1") && found.has("in-a-quote"));
+  ok("a heading in code, in a comment or in a list item is not",
+     !found.has("in-code") && !found.has("in-a-comment") && !found.has("in-a-list"), JSON.stringify([...found]));
+  ok("a note with no heading has no place", places(samples[2]).size === 0);
 }
 
 function links(){
@@ -153,6 +175,8 @@ function headingRule(){
   ok("a heading's own id is its place, and is not shown", own.includes('<h3 id="section-ad1">AD-1: Two phases</h3>'), own);
   ok("a second one alike is told apart", own.includes('<h3 id="section-ad1-1">Other</h3>'), own);
   ok("a heading that is an id alone is a place with no text", own.includes('<h2 id="section-bare"></h2>'), own);
+  ok("the places asked without a page are the same",
+     JSON.stringify([...places("### AD-1: Two phases {#AD.1}\n\n### Other {#AD.1}\n")]) === '["ad1","ad1-1"]');
   ok("an id of marks alone names nothing, so the text is the place",
      md("## Name {#!!}", "", reader()) === '<h2 id="section-name">Name</h2>', md("## Name {#!!}", "", reader()));
 }
@@ -227,6 +251,7 @@ async function page(){
 links();
 notes();
 headings();
+placesOfANote();
 files();
 fences();
 emphasis();

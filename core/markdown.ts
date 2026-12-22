@@ -180,8 +180,13 @@ function inline(src: string, base: string, world: World){
 /* A note's front matter is not shown; its parser is the build's own. */
 export function md(src: string, base: string, world: World): string {
   const body = frontMatter(src).body;
-  return blocks(uncommented(body).split("\n"), body.split("\n"), base, world, new Map());
+  return blocks(uncommented(body).split("\n"), body.split("\n"), base, world, noPlaces());
 }
+
+/* The places of one note as the walk meets them: how many times each heading
+   text has been seen, and every place given, in the order of writing. */
+interface Places { times: Map<string, number>; given: string[] }
+const noPlaces = (): Places => ({ times: new Map(), given: [] });
 
 /* A heading as a place. The id it writes for itself (`{#id}`, text.ts) when it
    writes one; otherwise its text with its marks dropped — a link's address,
@@ -189,12 +194,31 @@ export function md(src: string, base: string, world: World): string {
    so a link finds an id written in another case too; an id that names nothing
    by that rule leaves the text. `seen` counts the places of one note, so a
    second «Intro» is `intro-1`. */
-function placeOf(h: { name: string; id: string | null }, seen: Map<string, number>): string {
+function placeOf(h: { name: string; id: string | null }, seen: Places): string {
   const plain = h.name.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*~]/g, "");
   const place = (h.id !== null && slug(h.id)) || slug(plain);
-  const times = seen.get(place) ?? 0;
-  seen.set(place, times + 1);
-  return times ? `${place}-${times}` : place;
+  const times = seen.times.get(place) ?? 0;
+  seen.times.set(place, times + 1);
+  const given = times ? `${place}-${times}` : place;
+  seen.given.push(given);
+  return given;
+}
+
+/* Every place of a note a link can name: what its headings carry as ids in the
+   reader, without the prefix, in the order of writing. For `kbdd check`, which
+   asks whether the section a link names is there.
+
+   Found by the walk that draws the note, with a world that knows nothing, not
+   by a second reading of headings: which line is a heading depends on the
+   fences, the comments, the quotes and the lists around it, and two readers of
+   that would call a section missing that the reader finds. The HTML is thrown
+   away; a note is walked once per check, and only if a link names a section of
+   it. */
+export function places(src: string): Set<string> {
+  const seen = noPlaces();
+  const body = frontMatter(src).body;
+  blocks(uncommented(body).split("\n"), body.split("\n"), "", { ...NOWHERE, say: () => "" }, seen);
+  return new Set(seen.given);
 }
 
 /* The blocks of a text with no front matter: a quote's lines come back here, so
@@ -203,7 +227,7 @@ function placeOf(h: { name: string; id: string | null }, seen: Map<string, numbe
    Comments are blanked in `lines` by the rule the link layer cuts them by, so
    the reader shows no link the map does not draw. The markers of a generated
    block are comments too, and are read from `raw`, line for line the same. */
-function blocks(lines: string[], raw: string[], base: string, world: World, seen: Map<string, number>): string {
+function blocks(lines: string[], raw: string[], base: string, world: World, seen: Places): string {
   const out: string[] = [];
   let i = 0;
   // Which generated block the line is inside, if any. A Mermaid fence inside

@@ -14,7 +14,12 @@ The other sections (`Added`, `Changed`, `Fixed`, `Removed`) are for people and h
 
 ### Bases
 
+- **red:** a link that names a section is checked to the section: `[x](note.md#heading)`, and `[x](#heading)` for the note itself, is a broken link when the note has no heading the reader finds by that name ([ADR-0025](kb/02-decisions/ADR-0025-a-link-names-its-section.md)). `kbdd check` printed nothing for it, and the reader opened the note at its top. Migration: run `kbdd check`; for each line under which it says "a section its note does not have", write the link's section as the heading reads (lower case, spaces as `-`, punctuation dropped; a second heading alike is `name-1`), or put the heading back. A section named by an HTML anchor (`<a name="x">`) is not a heading: link to the heading above it, or to the note alone.
 - **eased:** a heading that ends in an id of its own, `## Name {#id}`, is read with the id apart from its name: a required section under such a heading is found, and a link to `#id` leads to it. The id was read as part of the heading's text.
+
+### Added
+
+- The MCP tool `check`, and the `check` in the answer of `save_note`, carry `no_section`: the pairs of `broken` whose note is there and lacks only the section the link names. `save_note` and a save on the page refuse a note with such a link, as they refuse a link to a note that is not there.
 
 ## [0.9.0] - 2026-12-22
 

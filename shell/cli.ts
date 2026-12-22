@@ -275,7 +275,7 @@ function speakHeader(name: string, { counted, unchecked, silent }: Inspected, fa
 }
 
 /* A line per fault, and for drift the way to mend it. */
-function speakFaults(name: string, { drift, broken, unmet, readOnly }: Inspected){
+function speakFaults(name: string, { drift, broken, noSection, unmet, readOnly }: Inspected){
   for (const path of drift) process.stdout.write(`${DRIFT} ${path}\n`);
   /* The command, not a script: a base has no package.json of its own
      (ADR-0009). Not for a base this machine reads only: that build is refused
@@ -285,6 +285,12 @@ function speakFaults(name: string, { drift, broken, unmet, readOnly }: Inspected
     ? "       out of step with its build and read-only here: it is rebuilt where the base is written\n"
     : `       out of sync. Run: kbdd build ${name}\n`);
   for (const [note, target] of broken) process.stdout.write(`${DRIFT} ${note} -> ${target}\n`);
+  /* The file such a link names is there, so its line alone reads as the tool's
+     mistake. Said under the lines, not on them: a line is `note -> target` for
+     every broken link, and scripts read it (ADR-0021). */
+  if (noSection.length) process.stdout.write(`       ${noSection.length} of these `
+    + `${noSection.length === 1 ? "names" : "name"} a section its note does not have: `
+    + "the note is there, the heading is not\n");
   for (const { note, why } of unmet) process.stdout.write(`${DRIFT} ${note}: ${why}\n`);
 }
 

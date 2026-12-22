@@ -204,6 +204,30 @@ function language(){
      regional.out.includes("most notes are in ru, and the base declares en-GB. Declare `language: ru`"), regional.out);
 }
 
+/* A link that names a section its note does not have is a broken link, and
+ * the report says which kind: the file it names is there, so the bare line
+ * reads as a mistake of the tool's until the sentence under it says what is
+ * missing. */
+function sectionsOfLinks(){
+  const made = (link: string) => {
+    const root = temporary("kbdd-sections-");
+    mkdirSync(join(root, ".kbdd/data"), { recursive: true });
+    writeFileSync(join(root, ".kbdd/data/base.yaml"), "name: with-sections\nknowledge: [kb]\n", "utf8");
+    mkdirSync(join(root, "kb"));
+    writeFileSync(join(root, "kb/a.md"), `# A\n\n[b](${link}) [gone](missing.md)\n`, "utf8");
+    writeFileSync(join(root, "kb/b.md"), "# B\n\n## The Part\n", "utf8");
+    return root;
+  };
+  const lost = said(["check", made("b.md#no-such-heading")]);
+  ok("a link to a section its note does not have turns the base red", lost.code === 1 && lost.out.includes("2 broken"), lost.out);
+  ok("its line is the line of any broken link", /^ DRIFT kb\/a\.md -> b\.md#no-such-heading$/m.test(lost.out), lost.out);
+  ok("and a sentence says the note is there and the section is not",
+     lost.out.includes("       1 of these names a section its note does not have: the note is there, the heading is not\n"), lost.out);
+  const found = said(["check", made("b.md#the-part")]);
+  ok("a link to a section that is there is not reported, and the sentence is not said",
+     found.out.includes("1 broken") && !found.out.includes("b.md#") && !found.out.includes("a section its note"), found.out);
+}
+
 /* A link that leads out of the base is not read, and `kbdd check` says so. A base
  * holding one stays green: nothing is wrong with what it declared, and the
  * notes behind the link are somebody else's. Silent, the base would look as if
@@ -1026,6 +1050,7 @@ verbs();
 unreadableRegistry();
 speaks();
 language();
+sectionsOfLinks();
 linksOut();
 dataLinksOut();
 staleReadings();

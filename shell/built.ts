@@ -170,6 +170,9 @@ export interface Inspected {
   drift: string[];
   staleReadings: string[];
   broken: [string, string][];
+  /* Those of `broken` whose note is there and lacks only the section the link
+     names. Listed in `broken` too: a shell that counts red reads one list. */
+  noSection: [string, string][];
   unchecked: Unchecked[];
   silent: boolean;
   unmet: Unmet[];

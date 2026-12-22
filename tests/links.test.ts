@@ -12,7 +12,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { looksLikeBase, noteLinks, noteTargets, resolveLink, sectionTargets }
+import { looksLikeBase, noteLinks, noteTargets, placeTargets, resolveLink, sectionTargets }
   from "../core/links.ts";
 import { dangling, readBase } from "../shell/read-base.ts";
 import { ROOT, childFailure, connect, ok, report, temporary } from "./harness.ts";
@@ -476,9 +476,62 @@ function encoded(){
      resolveLink("", `${ENC}/Entity.md#поля`) === "Сущности/Entity.md");
 }
 
+/* A link that names a section names a heading of the note it leads to, by the
+   rule the reader finds the heading by. A heading renamed is a note moved in
+   small: every link to it opens the note and lands at its top, and nothing
+   says so unless the check does. */
+function sectionsNamed(){
+  const found = placeTargets("kb/a.md", "[one](b.md#Part) [here](#Top) [plain](b.md) [web](https://x.example/y.md#z) "
+                                     + "[far](near:c.md#Part) [data](x.yaml#L10) `[code](b.md#Nope)`");
+  ok("a link to a section of a note is read with the note and the section",
+     JSON.stringify(found[0]) === JSON.stringify({ target: "b.md#Part", resolved: "kb/b.md", fragment: "Part" }),
+     JSON.stringify(found));
+  ok("a link to a section of the note itself leads to that note",
+     JSON.stringify(found[1]) === JSON.stringify({ target: "#Top", resolved: "kb/a.md", fragment: "Top" }),
+     JSON.stringify(found));
+  ok("a link with no section, the web, another base, a file that is no note and code name no section here", found.length === 2,
+     JSON.stringify(found));
+
+  const tmp = temporary("places-");
+  mkdirSync(join(tmp, "kb"), { recursive: true });
+  mkdirSync(join(tmp, "tools"));
+  writeFileSync(join(tmp, "tools", "README.md"), "# Dev doc\n");
+  const far = "# Far\n\n## The Part\n\n## The Part\n\n## Раздел первый\n\n```\n## In code\n```\n\n### AD-1: By its own id {#ad-1}\n";
+  writeFileSync(join(tmp, "kb", "far.md"), far);
+  const check = (body: string) => dangling(HELD, tmp, [{ path: "kb/a.md", body }, { path: "kb/far.md", body: far }]);
+  const targets = (body: string) => check(body).broken.map(([, target]) => target);
+
+  const lost = check("# A\n\n[x](far.md#no-such-heading)");
+  ok("a link to a section the note does not have is broken",
+     JSON.stringify(lost.broken) === JSON.stringify([["kb/a.md", "far.md#no-such-heading"]]), JSON.stringify(lost.broken));
+  ok("and is named among those that lack only the section",
+     JSON.stringify(lost.noSection) === JSON.stringify([["kb/a.md", "far.md#no-such-heading"]]), JSON.stringify(lost));
+  for (const written of ["far.md#the-part", "far.md#The%20Part", "far.md#The Part".replace(" ", "%20"), "far.md#the-part-1",
+                         "far.md#раздел-первый", "far.md#%D1%80%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB-%D0%BF%D0%B5%D1%80%D0%B2%D1%8B%D0%B9",
+                         "far.md#far", "far.md#", "far.md", "far.md#ad-1", "far.md#AD-1"])
+    ok(`${written} names a section that is there`, !targets(`[x](${written})`).length,
+       JSON.stringify(targets(`[x](${written})`)));
+  ok("a third heading alike is not there", targets("[x](far.md#the-part-2)").includes("far.md#the-part-2"));
+  ok("a heading shown as code is no section", targets("[x](far.md#in-code)").includes("far.md#in-code"));
+  ok("a heading that writes its own id is not found by its text",
+     targets("[x](far.md#ad-1-by-its-own-id)").includes("far.md#ad-1-by-its-own-id"));
+  ok("a section of the note itself is looked for in that note",
+     JSON.stringify(targets("# A\n\n## Here\n\n[ok](#here) [ok](#a) [gone](#there)")) === JSON.stringify(["#there"]),
+     JSON.stringify(targets("# A\n\n## Here\n\n[ok](#here) [ok](#a) [gone](#there)")));
+  /* One fault, one line: the note is what is missing, and the section with it. */
+  const none = check("[x](missing.md#part)");
+  ok("a section of a note that is not there is one broken link, for the note",
+     none.broken.length === 1 && !none.noSection.length, JSON.stringify(none));
+  /* A file of the project outside the knowledge is not read (ADR-0001), so
+     nothing is said about its headings. */
+  ok("a section of a file that is no note of the base is not looked for",
+     !targets("[dev](../tools/README.md#no-such)").length, JSON.stringify(targets("[dev](../tools/README.md#no-such)")));
+}
+
 parsing();
 encoded();
 checking();
+sectionsNamed();
 outsideKnowledge();
 acrossBases();
 sectionsAndWiring();
