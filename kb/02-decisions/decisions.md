@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # Decisions on the tool
@@ -32,6 +32,7 @@ An ADR records one choice in how the tool is built: the context, the options tha
 | [ADR-0021](ADR-0021-versions.md) | Versions follow what a base, a client and a script rely on | accepted |
 | [ADR-0022](ADR-0022-kbdd-init.md) | `kbdd init` makes a base in an empty folder | accepted |
 | [ADR-0023](ADR-0023-mit.md) | kbdd is released under MIT | accepted |
+| [ADR-0024](ADR-0024-a-stale-reading-is-not-drift.md) | A stale reading of the neighbours is not drift | accepted |
 
 ## Rules
 

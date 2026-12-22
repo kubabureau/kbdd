@@ -15,6 +15,11 @@ The other sections (`Added`, `Changed`, `Fixed`, `Removed`) are for people and h
 ### Bases
 
 - **eased:** on a file system that tells Unicode normal forms apart, as Linux's do, `kbdd check` finds a file that a link names in another normal form than the disk holds; it reported such a link as broken.
+- **eased:** a base whose only fault is a stale reading of its neighbours passes `kbdd check`: a measurement's block that is behind because a neighbour changed is a notice under the word `stale`, not drift, and `kbdd build` refreshes it ([ADR-0024](kb/02-decisions/ADR-0024-a-stale-reading-is-not-drift.md)). A diagram out of step with the base's own data is drift as before.
+
+### Added
+
+- The MCP tool `check`, and the `check` in the answer of `save_note`, carry `stale_readings`: the notes whose reading of the neighbours is behind them.
 
 ## [0.8.0] - 2026-12-22
 
