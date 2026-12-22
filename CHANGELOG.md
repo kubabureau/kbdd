@@ -25,6 +25,10 @@ The other sections (`Added`, `Changed`, `Fixed`, `Removed`) are for people and h
 - The server hands the page of an open base the project's images at `/<base>/file/<path>`: image files inside the base, and nothing else. `kb.html` loads them from the folder around it.
 - The MCP tool `check`, and the `check` in the answer of `save_note`, carry `no_section`: the pairs of `broken` whose note is there and lacks only the section the link names. `save_note` and a save on the page refuse a note with such a link, as they refuse a link to a note that is not there.
 
+### Fixed
+
+- "Fit" on the map fits it into the part of the window that shows: beside the reader when a note is open at the edge, not under it. It keeps a margin on every side, so on the atlas the border of a base's area is not cut by the edge of the window.
+
 ### Changed
 
 - A page asks the web for an image that a note names there, when that note is read. A built page still asks the network for nothing of its own, and `SECURITY.md` says which request is left.

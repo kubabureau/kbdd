@@ -10,6 +10,8 @@ export interface View { x: number; y: number; k: number }
 
 export interface MapDom {
   stage: HTMLElement; svg: SVGSVGElement; scene: SVGGElement; glows: SVGDefsElement;
+  /* As wide as the reader stands over the stage (`#stage-free`, graph.css). */
+  taken: HTMLElement;
   hulls: SVGGElement; edges: SVGGElement; nodes: SVGGElement; band: SVGRectElement;
   mini: SVGSVGElement; minidots: SVGGElement; miniframe: SVGRectElement;
   count: HTMLElement; sel: HTMLButtonElement; exportBtn: HTMLButtonElement | null;
