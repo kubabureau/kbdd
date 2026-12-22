@@ -15,9 +15,9 @@ import { join, resolve } from "node:path";
 import { madeRegistry } from "../shell/connections.ts";
 import { BASE_FILE, KBDD, MAP_LAYOUT } from "../shell/paths.ts";
 import { sayer } from "../core/words/index.ts";
-import { ok, report, ROOT, temporary } from "./harness.ts";
+import { freePort, ok, report, ROOT, temporary } from "./harness.ts";
 
-const PORT = 4397;
+const PORT = await freePort();
 const URL_ = `http://127.0.0.1:${PORT}`;
 
 /* A machine of the test's own: the registry, the ceiling of the walk, and a

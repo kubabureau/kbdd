@@ -13,13 +13,13 @@
  */
 import "./machine-guard.ts";
 import { execFileSync, spawn } from "node:child_process";
-import { createServer } from "node:net";
+import { type AddressInfo, createServer } from "node:net";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
 import { listing as listed } from "../shell/connections.ts";
-import { childFailure, ok, report, ROOT, temporary } from "./harness.ts";
+import { childFailure, freePort, ok, report, ROOT, temporary } from "./harness.ts";
 
 const CLI = join(ROOT, "shell/cli.ts");
 /* A base to work on, and — for `serve` — a registry to hold. They are not the
@@ -90,7 +90,7 @@ function verbs(){
 }
 
 async function longRunning(){
-  const up = await started(["serve", MACHINE, "--port", "4399"]);
+  const up = await started(["serve", MACHINE, "--port", String(await freePort())]);
   ok("`serve` does not mistake its own verb for the base it was given",
      !up.out.includes("not a base"), up.out.slice(0, 300));
   ok("and gets far enough to say where it answers",
@@ -130,12 +130,13 @@ async function longRunning(){
   }
   /* A port somebody else holds: node's unhandled `EADDRINUSE` is a crash of
      twenty lines, and the person needs one, with the way out. */
-  const holder = createServer().listen(4397, "127.0.0.1");
+  const holder = createServer().listen(0, "127.0.0.1");
   await new Promise((done) => holder.once("listening", done));
-  const taken = await exited(["--port", "4397"]);
+  const held = (holder.address() as AddressInfo).port;
+  const taken = await exited(["--port", String(held)]);
   holder.close();
   ok("`serve` on a port in use says so in one line, with 2",
-     taken.code === 2 && taken.out.includes("port 4397") && taken.out.includes("--port")
+     taken.code === 2 && taken.out.includes(`port ${held}`) && taken.out.includes("--port")
      && !taken.out.includes("    at "), `${taken.code}: ${taken.out.slice(0, 400)}`);
   /* And the last port is still one: the refusal starts past it, not on it. */
   const top = await started(["serve", MACHINE, "--port", "65535"]);

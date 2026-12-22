@@ -26,7 +26,7 @@ import { admit, save } from "../shell/notes.ts";
 import { TOOLS, methods } from "../shell/mcp.ts";
 import { BASE_FILE, MACHINE, MAP_LAYOUT, REGISTRY as MACHINE_REGISTRY, onMachine } from "../shell/paths.ts";
 import { byMachineRule, isRegistry, readOnlyAs, writable } from "../shell/registry.ts";
-import { ROOT, ok, rejects, report, temporary } from "./harness.ts";
+import { ROOT, freePort, ok, rejects, report, temporary } from "./harness.ts";
 import { validate } from "./schema.ts";
 import type { Roster } from "../core/connection-screen.ts";
 
@@ -401,7 +401,7 @@ async function theServer(){
   connect(at, near, { readOnly: true });
   connect(at, open);
   const before = snapshot(near);
-  const port = 4396;
+  const port = await freePort();
   const server = spawn(process.execPath, [join(ROOT, "shell/cli.ts"), "serve", "--port", String(port), at],
                        { cwd: top, env: { ...process.env, KBDD_NO_RELOAD: "1", KBDD_CEILING: top } });
   try {
