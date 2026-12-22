@@ -51,7 +51,7 @@ import type { Lang } from "../core/words/index.ts";
 import { REGISTRY_MADE, connect, create, disconnect, madeRegistry } from "./connections.ts";
 import { declare, undeclare } from "./knowledge.ts";
 import { admit } from "./notes.ts";
-import { FILE_ROUTE, MAP_LAYOUT_FILES, MACHINE, REGISTRY } from "./paths.ts";
+import { MAP_LAYOUT_FILES, MACHINE, REGISTRY } from "./paths.ts";
 import { readOnlyAs, writable } from "./registry.ts";
 import { knowledgeFiles, readAtlas, readSnapshot, readBase } from "./read-base.ts";
 import { folders, leadsOutside, underCeiling, within } from "./walk.ts";
@@ -548,6 +548,11 @@ function walked(path: unknown): string {
 }
 
 /* ---------- the files of one base ---------- */
+
+/* The action under which a page is handed the project's images, at
+   `/<base>/<this>/<path>`. Named once, for the route and for the page that is
+   told where its files answer (`filesAt`, core/payload.ts). */
+const FILE_ROUTE = "file";
 
 /* What the server hands out as an image, by extension, and the type it says. */
 const IMAGE_TYPES: Record<string, string> = {
