@@ -254,6 +254,9 @@ interface Tool {
   run(params: Args): Answer | Promise<Answer>;
 }
 
+/* How the person sorts a base on this machine (ADR-0027). */
+const sorted = { category: textOrNull, project: textOrNull, side: textOrNull };
+
 const basesTool: Tool = {
   name: "bases",
   description: "Every base connected on this machine: the word it is connected "
@@ -270,14 +273,17 @@ const basesTool: Tool = {
     + "base this machine connected read-only: every tool reads it, and every tool "
     + "that writes into it refuses. A base that cannot be read says why in `error`, "
     + "with `knowledge`, `neighbours` and `language` null; `read_only` is still there, "
-    + "because the registry says it, not the base.",
+    + "because the registry says it, not the base. `category`, `project` and "
+    + "`side` are how the person sorts the bases of this machine: the bases of one "
+    + "project share `project` and differ by `side`; each is null when the registry "
+    + "does not say it or its `categories:` cannot be read.",
   inputSchema: { type: "object", properties: {} },
   outputSchema: closed({ bases: listOf({ anyOf: [
     closed({ name: text, declares: textOrNull, root: text, knowledge: listOf(text),
              neighbours: { type: "object", additionalProperties: text }, language: text,
-             read_only: yesNo }),
+             read_only: yesNo, ...sorted }),
     closed({ name: text, root: text, knowledge: { type: "null" }, neighbours: { type: "null" },
-             language: { type: "null" }, read_only: yesNo, error: text }),
+             language: { type: "null" }, read_only: yesNo, ...sorted, error: text }),
   ] }) }),
   /* The command's `bases --json` prints the same rows: one answer, computed
      in `connections.ts`. */

@@ -474,12 +474,26 @@ function listed(){
   ok("a base says the word it is under, its own name, its root and its knowledge",
      JSON.stringify(row("under-a-word")) === JSON.stringify({ name: "under-a-word",
        declares: "has-none", root: alone, knowledge: [], neighbours: {}, language: "en",
-       read_only: false }),
+       read_only: false, category: null, project: null, side: null }),
      JSON.stringify(row("under-a-word")));
   ok("and the neighbours it declares, link word to declared name",
      JSON.stringify(row("has-neighbours")?.neighbours)
        === JSON.stringify({ next: "next-door", far: "far-away" }),
      JSON.stringify(row("has-neighbours")));
+  /* The registry sorts a base, and it does so also for one that cannot be read
+     (ADR-0027). */
+  const registryFile = join(HELD, BASE_FILE), asItWas = readFileSync(registryFile, "utf8");
+  writeFileSync(registryFile, `${asItWas}\ncategories:\n  tools:\n    kite: {public: under-a-word, internal: cannot-be-read}\n`);
+  const sortOf = (word: string) => {
+    const { category, project, side } = listing(HELD).find((b) => b.name === word)!;
+    return [category, project, side].join();
+  };
+  ok("a base says how it is sorted here", sortOf("under-a-word") === "tools,kite,public", sortOf("under-a-word"));
+  ok("and so does one that cannot be read", sortOf("cannot-be-read") === "tools,kite,internal", sortOf("cannot-be-read"));
+  /* Its place outlives the connection, and does not stand in the way of its end. */
+  disconnect(HELD, "under-a-word");
+  ok("a sorted base can be disconnected", !listing(HELD).some((b) => b.name === "under-a-word"));
+  writeFileSync(registryFile, asItWas);
   /* Always there, so a caller reads one shape: an empty map, not a missing
      field, for a base that declares none. */
   ok("a base that declares none has an empty map, not a missing field",

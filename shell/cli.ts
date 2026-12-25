@@ -36,7 +36,7 @@ import { writeAtomic } from "./atomic.ts";
 import { type Inspected, type Outcome, apply, inspect, sweep } from "./built.ts";
 import { REGISTRY_MADE, connect, disconnect, init, listing } from "./connections.ts";
 import { BUILT, BASE_FILE, REGISTRY, ROOT_FROM, isBase, sameFile } from "./paths.ts";
-import { baseAt, connected, declaring, isRegistry, marked, readOnlyAs, writable } from "./registry.ts";
+import { baseAt, connected, declaring, isRegistry, marked, readOnlyAs, sorting, writable } from "./registry.ts";
 import { readBase } from "./read-base.ts";
 import { leadsOutside } from "./walk.ts";
 
@@ -392,6 +392,9 @@ async function spa(call: Invocation){
  * one.
  */
 function bases(call: Invocation){
+  /* Beside the answer and not in it: the bases are all there, only unsorted. */
+  const { fault } = sorting(REGISTRY);
+  if (fault) process.stderr.write(`the connections base sorts nothing: ${fault} (kbdd ADR-0027)\n`);
   /* One answer for both shells, computed in `connections.ts`: a hook that
      cannot hold an MCP session reads the same rows an agent reads. */
   if (call.flags.has("--json")){

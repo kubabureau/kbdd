@@ -14,6 +14,7 @@
  */
 import { parse as parseYaml } from "yaml";
 
+import { sortingIn, type Sorting } from "./categories.ts";
 import { checkColor } from "./graph.ts";
 import { canonicalLanguage } from "./language.ts";
 import type { BaseLanguage } from "./language.ts";
@@ -52,6 +53,9 @@ export interface Base {
      them, and no tool writes into them (ADR-0012). Only the registry says it;
      a project's list is always empty. */
   readOnly: string[];
+  /* How this machine sorts its bases for a person to look at (ADR-0027). Only
+     the registry says it; a project's holds nothing. */
+  sorting: Sorting;
   /* The language the base is written in, and the one its text is written into:
      its page opens in the words for it, and what the tool writes into its files
      follows it. Any language, not only one the tool has words for (ADR-0019). */
@@ -311,6 +315,10 @@ export function parseBase(text: string, where: string, { machine = false }: Read
   if (raw["read-only"] !== undefined && !machine)
     fail(`${where}: 'read-only' is said by the connections base, not by a base about `
          + "itself: connect the base with `kbdd connect <folder> --read-only` instead (kbdd ADR-0012)");
+  /* Refused for the same reason: whose a base is, is a fact of the machine it
+     is on, and in a published base it would tell a stranger (ADR-0027). */
+  if (raw.categories !== undefined && !machine)
+    fail(`${where}: 'categories' is said by the connections base, not by a base about itself (kbdd ADR-0027)`);
   const language = languageOf(raw.language, where);
 
   const neighbours = bases(raw.bases, where, machine);
@@ -323,6 +331,7 @@ export function parseBase(text: string, where: string, { machine = false }: Read
     required: required(raw.required, where, types, strict),
     bases: neighbours,
     readOnly: machine ? readOnly(raw["read-only"], where, neighbours) : [],
+    sorting: machine ? sortingIn(text) : { filed: [], fault: null },
     language,
   };
 }

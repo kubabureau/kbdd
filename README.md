@@ -240,11 +240,22 @@ Three environment variables change a run: `KBDD_HOME` is where the machine keeps
 
 The list lives in the connections base, `~/.kbdd/connections` (`$KBDD_HOME/connections` when `KBDD_HOME` is set), the only place where absolute paths are allowed ([ADR-0006](kb/02-decisions/ADR-0006-one-machine-many-bases.md)). It is not a person's project: its contents are statements about pairs of projects, and its `bases:` is the list of what is connected. The tool creates it on the first run that needs it, be it `kbdd serve` or `kbdd connect`, and that run recommends versioning the folder: what lies there is written by hand and kept nowhere else. The tool does not run `git init` itself.
 
-`kbdd bases` lists it for a person; `kbdd bases --json` prints the answer of the MCP tool `bases` for a script, with the neighbours and the language each base declares.
+`kbdd bases` lists it for a person; `kbdd bases --json` prints the answer of the MCP tool `bases` for a script, with the neighbours and the language each base declares and the category it is sorted under.
 
 The list is edited in three ways under one rule: `kbdd connect`/`kbdd disconnect`, the connection screen and the MCP tools all call one shared module. What it means to connect, and on what grounds to refuse, is written there once; each of the three decides only how it looks on screen.
 
 A base can be connected read-only: `kbdd connect <folder> --read-only`, the MCP tool `connect` with `read_only: true`, or the connection screen with "read-only" checked beside Connect. The screen marks such a base "read-only" in its list. Every tool reads such a base, and every tool that writes into it refuses with one refusal, `base-read-only`: a note saved by an agent or on the page, knowledge declared, `kbdd build`, `kbdd spa`. `kbdd check` answers for it, and `kbdd build --all` passes it by as `read-only`. When such a base is out of step with its build, `kbdd check` is red, but does not tell you to run `kbdd build`: it says that the base is read-only here and is rebuilt where it is written. The MCP tool `check` says the same with `read_only` in its answer. The mark is a property of the connection on this machine, kept under `read-only:` in the connections base, not in the base's own `base.yaml`: the same base, checked out by its author, stays writable there ([ADR-0012](kb/02-decisions/ADR-0012-read-only-connection.md)). To change it, disconnect the base and connect it again, from the command line or the connection screen. The MCP tools do not lift the mark: `disconnect` refuses such a base, and `connect` refuses to connect it again for writing, under any word or path of the same folder.
+
+Many bases can be sorted by hand, under `categories:` in the connections base ([ADR-0027](kb/02-decisions/ADR-0027-a-person-sorts-the-bases.md)):
+
+```yaml
+categories:
+  tools:
+    kite: {public: kite-public, internal: kite-internal}
+  personal: [garden, poems]
+```
+
+The connection screen then offers a choice of a category, and shows a project as one row with a switch between its bases. The words are yours, and the tool gives them no meaning. `kbdd bases --json` carries them as `category`, `project` and `side`.
 
 Bases link to each other by name, `[contract](neighbour:contracts/example.md)`, where `neighbour` is a word the base declares under `bases:` ([ADR-0007](kb/02-decisions/ADR-0007-links-across-bases.md)), and the name may match nothing on this machine: such a link cannot be verified, but it is not broken ([ADR-0008](kb/02-decisions/ADR-0008-unverifiable-is-not-broken.md)).
 
