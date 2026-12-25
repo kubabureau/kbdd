@@ -10,7 +10,7 @@ Every version has exactly one section `### Bases`. It tells an installer, which 
 
 The other sections (`Added`, `Changed`, `Fixed`, `Removed`) are for people and have no fixed form.
 
-## [Unreleased]
+## [0.10.0] - 2026-12-25
 
 ### Bases
 
