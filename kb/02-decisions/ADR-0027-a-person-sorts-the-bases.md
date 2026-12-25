@@ -45,7 +45,7 @@ categories:
 
 **A word that nothing is connected under is passed over,** where `read-only:` refuses one ([ADR-0012](ADR-0012-read-only-connection.md)). There a typo leaves a base writable. Here it leaves a base without a category, and the screen shows that.
 
-**A block that cannot be read sorts nothing and stops nothing.** One base in two places is such a fault, because nothing says which place is meant; so is a shape that is not the one above. The connection screen and `kbdd bases` say why, and the list stands as if there were no block. A person writes the block by hand, and a refusal would take every command with it, `kbdd disconnect` included, for a thing that no command asks. A name with nothing after it is a line not finished yet, and holds nothing.
+**A block that cannot be read sorts nothing and stops nothing.** One base in two places is such a fault, because nothing says which place is meant; so is a shape that is not the one above. The connection screen and `kbdd bases` say why, and the list stands as if there were no block. A person writes the block by hand, and a refusal would take every command with it, `kbdd disconnect` included, for a thing that no command asks. This holds for what the block says. A line that is not YAML, or one category written twice, makes the whole file unreadable, as a slip anywhere else in it does. A name with nothing after it is a line not finished yet, and holds nothing.
 
 **The order is the person's,** of the categories, the projects and the sides, as the file writes them.
 

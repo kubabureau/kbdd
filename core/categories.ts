@@ -53,7 +53,8 @@ function filedIn(raw: unknown): Filed[] {
   const fail = (what: string): never => { throw new Fault(`'categories' ${what}`); };
   if (!(raw instanceof Map)) return fail("is a mapping from a category to its bases");
   const out: Filed[] = [];
-  const named = (key: unknown, what: string) => wordOf(key) ?? fail(`has ${what} without a name`);
+  const named = (key: unknown, what: string) => wordOf(key)
+    ?? fail(`has ${what} without a name; a name such as true or null goes in quotes`);
   const file = (base: unknown, category: string, project: string | null, side: string | null) => {
     if (base === null) return;
     const word = wordOf(base) ?? fail(`has an entry under '${project ?? category}' that is not a word of 'bases'`);

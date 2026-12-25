@@ -276,7 +276,7 @@ const basesTool: Tool = {
     + "because the registry says it, not the base. `category`, `project` and "
     + "`side` are how the person sorts the bases of this machine: the bases of one "
     + "project share `project` and differ by `side`; each is null when the registry "
-    + "does not say it.",
+    + "does not say it or its `categories:` cannot be read.",
   inputSchema: { type: "object", properties: {} },
   outputSchema: closed({ bases: listOf({ anyOf: [
     closed({ name: text, declares: textOrNull, root: text, knowledge: listOf(text),
