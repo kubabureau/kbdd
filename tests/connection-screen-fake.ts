@@ -46,7 +46,7 @@ export const base = (name: string, more: Partial<Connection> = {}): Connection =
 
 export const roster = (...bases: Connection[]): Roster => ({ registry: "connections", ceiling: "/h", home: "/h", machine: "/h/.kbdd",
                                                       versioned: false,
-                                                      bases: [base("connections", { fixed: true }), ...bases], filed: [] });
+                                                      bases: [base("connections", { fixed: true }), ...bases], sorting: { filed: [], fault: null } });
 
 /* Lets the awaits queued behind a resolved answer run. */
 export const settle = () => new Promise((done) => setTimeout(done, 0));

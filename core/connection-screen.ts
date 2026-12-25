@@ -10,7 +10,7 @@
  * and what the screen reads turns `typecheck` red, not only the browser tests.
  */
 
-import type { Filed } from "./categories.ts";
+import type { Sorting } from "./categories.ts";
 import type { Lang } from "./words/index.ts";
 
 /* One connection, as the screen is told about it: a base registered on this
@@ -42,7 +42,7 @@ export interface Roster {
   versioned: boolean;
   bases: Connection[];
   /* How the registry sorts them, in its order (ADR-0027). */
-  filed: Filed[];
+  sorting: Sorting;
 }
 
 /* What the screen asks the server to do. */

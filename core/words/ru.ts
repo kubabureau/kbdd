@@ -19,6 +19,7 @@ export const ru = {
   "connection_screen.categories": "Категории",
   "connection_screen.all": "Все",
   "connection_screen.no_category": "Без категории",
+  "connection_screen.sort_fault": (p: { why: string }) => `Базы не разложены: ${p.why}`,
   "connection_screen.sides": (p: { project: string }) => `Базы проекта ${p.project}`,
   "connection_screen.closed": "закрыта",
   "connection_screen.open": "Открыть",

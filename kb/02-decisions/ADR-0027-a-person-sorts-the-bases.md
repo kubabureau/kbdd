@@ -43,7 +43,11 @@ categories:
 
 **It is a way to look at the list and nothing more.** No link, no check, no write and no command asks it. A base is still named by its word, its declared name or its path.
 
-**A word that nothing is connected under is passed over,** where `read-only:` refuses one ([ADR-0012](ADR-0012-read-only-connection.md)). There a typo leaves a base writable. Here it leaves a base without a category, and the screen shows that. A refusal would also stop `kbdd disconnect` until the person had edited the file by hand. One base in two places is refused, because nothing says which place is meant.
+**A word that nothing is connected under is passed over,** where `read-only:` refuses one ([ADR-0012](ADR-0012-read-only-connection.md)). There a typo leaves a base writable. Here it leaves a base without a category, and the screen shows that.
+
+**A block that cannot be read sorts nothing and stops nothing.** One base in two places is such a fault, because nothing says which place is meant; so is a shape that is not the one above. The connection screen and `kbdd bases` say why, and the list stands as if there were no block. A person writes the block by hand, and a refusal would take every command with it, `kbdd disconnect` included, for a thing that no command asks. A name with nothing after it is a line not finished yet, and holds nothing.
+
+**The order is the person's,** of the categories, the projects and the sides, as the file writes them.
 
 **A base that says `categories:` about itself is refused,** as one that says `read-only:` is.
 

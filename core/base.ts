@@ -14,7 +14,7 @@
  */
 import { parse as parseYaml } from "yaml";
 
-import { filedIn, type Filed } from "./categories.ts";
+import { sortingIn, type Sorting } from "./categories.ts";
 import { checkColor } from "./graph.ts";
 import { canonicalLanguage } from "./language.ts";
 import type { BaseLanguage } from "./language.ts";
@@ -54,8 +54,8 @@ export interface Base {
      a project's list is always empty. */
   readOnly: string[];
   /* How this machine sorts its bases for a person to look at (ADR-0027). Only
-     the registry says it; a project's list is always empty. */
-  filed: Filed[];
+     the registry says it; a project's holds nothing. */
+  sorting: Sorting;
   /* The language the base is written in, and the one its text is written into:
      its page opens in the words for it, and what the tool writes into its files
      follows it. Any language, not only one the tool has words for (ADR-0019). */
@@ -331,7 +331,7 @@ export function parseBase(text: string, where: string, { machine = false }: Read
     required: required(raw.required, where, types, strict),
     bases: neighbours,
     readOnly: machine ? readOnly(raw["read-only"], where, neighbours) : [],
-    filed: machine ? filedIn(raw.categories, where) : [],
+    sorting: machine ? sortingIn(text) : { filed: [], fault: null },
     language,
   };
 }

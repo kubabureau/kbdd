@@ -25,6 +25,7 @@ a.name:focus-visible{outline:none;box-shadow:var(--ring)}
 
 /* A choice among a few words: which category is seen, and which base of a
    project its row shows. Quiet, because the names are what is read here. */
+#connection-screen #sort-fault{color:var(--bad)}
 #categories{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px -8px}
 .base .sides{display:flex;gap:2px}
 .pick{padding:3px 8px;border:0;border-radius:var(--r-sm);background:transparent;

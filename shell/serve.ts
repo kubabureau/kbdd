@@ -52,7 +52,7 @@ import { REGISTRY_MADE, connect, create, disconnect, madeRegistry } from "./conn
 import { declare, undeclare } from "./knowledge.ts";
 import { admit } from "./notes.ts";
 import { MAP_LAYOUT_FILES, MACHINE, REGISTRY } from "./paths.ts";
-import { filed, readOnlyAs, writable } from "./registry.ts";
+import { readOnlyAs, sorting, writable } from "./registry.ts";
 import { knowledgeFiles, readAtlas, readSnapshot, readBase } from "./read-base.ts";
 import { folders, leadsOutside, underCeiling, within } from "./walk.ts";
 import { type Held, type Holding, createHeld } from "./serve/held.ts";
@@ -421,12 +421,19 @@ function inside(server: Server, { response, url }: Ask){
    other method finds no page: `bases` is no base's word. */
 async function bases(server: Server, ask: Ask){
   const { request, response } = ask;
-  if (request.method === "GET"){ json(response, roster(server)); return; }
+  if (request.method === "GET"){ answerRoster(server, response); return; }
   if (request.method !== "POST"){ notHere(server, ask); return; }
   try { act(server, JSON.parse(await body(request))); }
   /* A body that is not even JSON is the asker's fault: 400. */
   catch (err){ refusal(response, err, 400); return; }
-  json(response, roster(server));
+  answerRoster(server, response);
+}
+
+/* The registry is edited by hand, and saved half-way it cannot be read. The
+   screen then hears why, and the server goes on. */
+function answerRoster(server: Server, response: ServerResponse){
+  try { json(response, roster(server)); }
+  catch (err){ refusal(response, err, 500); }
 }
 
 /* What the screen is told about the bases. Paths as they are on disk, because
@@ -447,7 +454,7 @@ const roster = (server: Server): Roster => ({
                                             fixed: b.name === server.holding.registryName(),
                                             knowledge: b.knowledge, ...counted(b),
                                             readOnly: readOnlyAs(server.registryRoot, b.root) !== null })),
-  filed: filed(server.registryRoot),
+  sorting: sorting(server.registryRoot),
 });
 
 /* How many notes the declared list actually comes to, and what went wrong if it

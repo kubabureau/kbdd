@@ -3,7 +3,7 @@
    around it, so it can be placed elsewhere — a side panel, another page —
    by mounting it there. The ids and classes inside it are the ones
    connection-screen.css and the browser tests read. */
-import { Fragment, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { rowsOf, type Row } from "../../core/categories.ts";
 import type { Connection, Inside } from "./client.ts";
 import type { KnowledgeStore } from "./knowledge.ts";
@@ -27,17 +27,29 @@ export function BasesPart({ roster, knowledge, lang }: Stores){
      is reached from the bar instead. */
   const shown = list ? list.bases.filter((b) => !b.fixed) : [];
   const home = list?.home ?? "";
-  const rows = rowsOf(shown, list?.filed ?? []);
+  const rows = rowsOf(shown, list?.sorting.filed ?? []);
   const categories = [...new Set(rows.map((row) => row.category))];
   /* Undefined is every category, and null is the bases that are in none. A
      category that has left the list with its last base is no choice any more. */
   const [asked, choose] = useState<string | null | undefined>(undefined);
   const chosen = asked !== undefined && categories.includes(asked) ? asked : undefined;
+  /* A base that has just been connected is shown, whatever was chosen: the
+     status line says it is there, and the list has to agree. */
+  const known = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (!list) return;
+    const now = new Set(rows.flatMap((row) => row.bases.map(({ base }) => base.name)));
+    const before = known.current;
+    known.current = now;
+    if (before && chosen !== undefined
+        && rows.some((row) => row.category !== chosen && row.bases.some(({ base }) => !before.has(base.name)))) choose(undefined);
+  }, [list]);
   /* Which base of a project its row shows, by the row: the first one until the
      person chooses. */
   const [sides, setSides] = useState<Record<string, string>>({});
   return (
     <>
+      {list?.sorting.fault && <SortFault why={list.sorting.fault} lang={lang} />}
       {/* One group is no choice: a machine that sorts nothing sees the list as
           it was. */}
       {categories.length > 1 && <Categories categories={categories} chosen={chosen} choose={choose} lang={lang} />}
@@ -45,6 +57,7 @@ export function BasesPart({ roster, knowledge, lang }: Stores){
         {rows.filter((row) => chosen === undefined || row.category === chosen).map((row) => {
           const key = JSON.stringify([row.category, row.project]);
           const seen = row.bases.find(({ base }) => base.name === sides[key]) ?? row.bases[0];
+          const twin = chosen === undefined && rows.some((one) => one !== row && one.project === row.project);
           const turn = (name: string) => {
             setSides({ ...sides, [key]: name });
             /* An open panel stays with its row, and now speaks of the base the
@@ -53,7 +66,7 @@ export function BasesPart({ roster, knowledge, lang }: Stores){
           };
           return (
             <Fragment key={key}>
-              <BaseRow base={seen.base} called={row.project} sides={<Sides row={row} seen={seen.base.name} turn={turn} lang={lang} />}
+              <BaseRow base={seen.base} called={row.project} among={twin ? row.category : null} sides={<Sides row={row} seen={seen.base.name} turn={turn} lang={lang} />}
                        home={home} open={open === seen.base.name} roster={roster} knowledge={knowledge} lang={lang} />
               {open === seen.base.name && <KnowledgePanel base={seen.base} roster={roster} knowledge={knowledge} lang={lang} />}
             </Fragment>
@@ -62,6 +75,10 @@ export function BasesPart({ roster, knowledge, lang }: Stores){
       </ul>
     </>
   );
+}
+
+function SortFault({ why, lang }: { why: string; lang: LangStore }){
+  return <p id="sort-fault" className="lede bad">{useWords(lang)("connection_screen.sort_fault", { why })}</p>;
 }
 
 /* What part of the list is seen. The words of the categories are the person's
@@ -98,20 +115,27 @@ function Pick({ label, on, run }: { label: string; on: boolean; run(): void }){
   return <button type="button" className="pick" aria-pressed={on} onClick={run}>{label}</button>;
 }
 
-function BaseRow({ base, called, sides, home, open, roster, knowledge, lang }: Stores & { base: Connection; called: string; sides: ReactNode;
+/* `called` is the name of the row, and the word the commands and the links know
+   the base by is its title when it is another. `among` is the category, said only
+   when another row has the same name. */
+function BaseRow({ base, called, among, sides, home, open, roster, knowledge, lang }: Stores & { base: Connection; called: string; among: string | null; sides: ReactNode;
                                                                                           home: string; open: boolean }){
   const t = useWords(lang);
+  const word = called === base.name ? undefined : base.name;
   return (
     <li className={"base" + (base.open ? "" : " down")}>
       {base.open
-        ? <a className="name" href={`/${base.name}`}>{called}</a>
-        : <><span className="name">{called}</span>{" "}<span className="atlas">{t("connection_screen.closed")}</span></>}
+        ? <a className="name" href={`/${base.name}`} title={word}>{called}</a>
+        : <><span className="name" title={word}>{called}</span>{" "}<span className="atlas">{t("connection_screen.closed")}</span></>}
+      {among !== null && <span className="side">{among}</span>}
       {sides}
       {/* Beside the name, in the same quiet word as «closed»: a fact of this
           machine about the base, not something to act on (ADR-0012). */}
       {base.readOnly && <>{" "}<span className="ro" title={t("connection_screen.read_only_title")}>{t("connection_screen.read_only")}</span></>}
       <code>{tilde(base.root, home)}</code>
-      <span className="acts">
+      {/* Its own buttons for each base: a second press of a key on Disconnect must
+          not reach the next base of the project, which now stands in the row. */}
+      <span className="acts" key={base.name}>
         <Act label={base.open ? t("connection_screen.close") : t("connection_screen.open")}
              run={() => roster.act({ do: base.open ? "close" : "open", name: base.name })} />
         <Act label={t("connection_screen.disconnect")} why={t("connection_screen.disconnect_title")}

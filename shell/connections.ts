@@ -27,7 +27,7 @@ import { sayer, wordsFor } from "../core/words/index.ts";
 import type { BaseLanguage } from "../core/language.ts";
 import { writeAtomic } from "./atomic.ts";
 import { BUILT, BASE_FILE, KBDD, isBase, onMachine } from "./paths.ts";
-import { baseAt, byMachineRule, connected, filed, isRegistry, marked, readOnlyAs } from "./registry.ts";
+import { baseAt, byMachineRule, connected, isRegistry, marked, readOnlyAs, sorting } from "./registry.ts";
 import { readInside } from "./walk.ts";
 
 /* The built pages of a base, ignored where they land.
@@ -128,7 +128,7 @@ export type Listed = { category: string | null; project: string | null; side: st
  * says why, rather than a failure on the first call that names it. */
 export function listing(registry: string): Listed[] {
   const readOnly = marked(registry);
-  const sorted = new Map(filed(registry).map((one) => [one.word, one]));
+  const sorted = new Map(sorting(registry).filed.map((one) => [one.word, one]));
   return Object.entries(connected(registry)).map(([name, root]) => {
     const read_only = readOnly.has(name);
     const { category = null, project = null, side = null } = sorted.get(name) ?? {};

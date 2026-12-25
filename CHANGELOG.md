@@ -18,7 +18,8 @@ The other sections (`Added`, `Changed`, `Fixed`, `Removed`) are for people and h
 - **red:** a link whose text is an image, such as a badge `[![alt](badge.svg)](note.md)`, is read as a link to its target; it was read as a link to the picture. A base in which such a link leads to a note that is not there fails `kbdd check`. Migration: run `kbdd check` and correct the target of each link it names, or write the note.
 - **eased:** an image, `![alt](src)`, is not a link: `kbdd check` asks nothing of its source, and the map draws no edge for it. A base that failed for `![alt](missing.md)` passes ([ADR-0026](kb/02-decisions/ADR-0026-the-reader-shows-images.md)).
 - **eased:** a heading that ends in an id of its own, `## Name {#id}`, is read with the id apart from its name: a required section under such a heading is found, and a link to `#id` leads to it. The id was read as part of the heading's text.
-- **opt-in:** the connections base may say `categories:`, how a person sorts the bases of this machine ([ADR-0027](kb/02-decisions/ADR-0027-a-person-sorts-the-bases.md)). A base that says it about itself is refused; the key had no meaning before.
+- **opt-in:** the connections base may say `categories:`, how a person sorts the bases of this machine ([ADR-0027](kb/02-decisions/ADR-0027-a-person-sorts-the-bases.md)). A registry without it is not affected.
+- **red:** a base that says `categories:` about itself is refused, as one that says `read-only:` is; the key was ignored before. Migration: take the key out of the base's own `base.yaml`, and write it in the connections base.
 
 ### Added
 
@@ -29,6 +30,7 @@ The other sections (`Added`, `Changed`, `Fixed`, `Removed`) are for people and h
 
 ### Fixed
 
+- A connections base that cannot be read, for example one saved half-way, is told on the connection screen. The server ended.
 - "Fit" on the map fits it into the part of the window that shows: beside the reader when a note is open at the edge, not under it. It keeps a margin on every side, so on the atlas the border of a base's area is not cut by the edge of the window.
 
 ### Changed

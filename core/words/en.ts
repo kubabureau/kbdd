@@ -19,6 +19,7 @@ export const en = {
   "connection_screen.categories": "Categories",
   "connection_screen.all": "All",
   "connection_screen.no_category": "Not sorted",
+  "connection_screen.sort_fault": (p: { why: string }) => `The bases are not sorted: ${p.why}`,
   "connection_screen.sides": (p: { project: string }) => `Bases of ${p.project}`,
   "connection_screen.closed": "closed",
   "connection_screen.open": "Open",
