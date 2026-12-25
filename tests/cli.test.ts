@@ -492,7 +492,7 @@ function listing(){
   try { rows = JSON.parse(json.out).bases ?? []; } catch { /* failed above */ }
   ok("and each base carries the neighbours it declares, link word to declared name",
      JSON.stringify(rows.find((b) => b.name === "atlas-fixture")?.neighbours)
-       === JSON.stringify({ neighbour: "atlas-neighbour", kbdd: "kbdd" }), json.out);
+       === JSON.stringify({ neighbour: "atlas-neighbour", kbdd: "kbdd-public" }), json.out);
   ok("and a base that cannot be read says why, with no neighbours",
      rows.some((b) => b.name === "cannot-be-read" && b.error && b.neighbours === null), json.out);
   /* A flag that silently means nothing is a flag somebody will believe. */
@@ -722,7 +722,7 @@ function unreadableRegistry(){
  * line saying so. */
 function renaming(){
   const here = join(ROOT, "tests");
-  /* The neighbour fixture, which declares `tool: kbdd` and writes six links
+  /* The neighbour fixture, which declares `tool: kbdd-public` and writes six links
      through it. */
   const near = FIXTURE_BASES.neighbour;
   registry({
