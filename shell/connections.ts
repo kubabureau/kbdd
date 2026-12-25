@@ -27,7 +27,7 @@ import { sayer, wordsFor } from "../core/words/index.ts";
 import type { BaseLanguage } from "../core/language.ts";
 import { writeAtomic } from "./atomic.ts";
 import { BUILT, BASE_FILE, KBDD, isBase, onMachine } from "./paths.ts";
-import { baseAt, byMachineRule, connected, isRegistry, marked, readOnlyAs } from "./registry.ts";
+import { baseAt, byMachineRule, connected, filed, isRegistry, marked, readOnlyAs } from "./registry.ts";
 import { readInside } from "./walk.ts";
 
 /* The built pages of a base, ignored where they land.
@@ -102,12 +102,13 @@ const declares = (registry: string, root: string) =>
    and tells the two apart by `error`; `knowledge`, `neighbours` and `language`
    are null when there is nothing to read them from. `read_only` is never null: it is
    the registry's to say, not the base's, so a base that cannot be read still
-   has it (ADR-0012). */
-export type Listed =
+   has it (ADR-0012). `category`, `project` and `side` are the registry's too,
+   null where it sorts the base nowhere or names no side (ADR-0027). */
+export type Listed = { category: string | null; project: string | null; side: string | null } & (
   | { name: string; declares: string | null; root: string; knowledge: string[];
       neighbours: Record<string, string>; language: BaseLanguage; read_only: boolean }
   | { name: string; root: string; knowledge: null; neighbours: null; language: null;
-      read_only: boolean; error: string };
+      read_only: boolean; error: string });
 
 /* What is connected here, read rather than built: the answer of `kbdd bases
  * --json` and of the agent's `bases`, computed once so the two cannot differ.
@@ -127,14 +128,17 @@ export type Listed =
  * says why, rather than a failure on the first call that names it. */
 export function listing(registry: string): Listed[] {
   const readOnly = marked(registry);
+  const sorted = new Map(filed(registry).map((one) => [one.word, one]));
   return Object.entries(connected(registry)).map(([name, root]) => {
     const read_only = readOnly.has(name);
+    const { category = null, project = null, side = null } = sorted.get(name) ?? {};
+    const sort = { category, project, side };
     try {
       const base = declares(registry, root);
       return { name, declares: base.name ?? null, root, knowledge: base.knowledge,
-               neighbours: base.bases, language: base.language, read_only };
+               neighbours: base.bases, language: base.language, read_only, ...sort };
     } catch (err){
-      return { name, root, knowledge: null, neighbours: null, language: null, read_only,
+      return { name, root, knowledge: null, neighbours: null, language: null, read_only, ...sort,
                error: String((err as Error).message || err) };
     }
   });

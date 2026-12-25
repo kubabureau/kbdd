@@ -19,6 +19,7 @@ import { existsSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 
 import { parseBase } from "../core/base.ts";
+import type { Filed } from "../core/categories.ts";
 import { Refused } from "../core/refusal.ts";
 import { BASE_FILE, isBase, onMachine, sameFile } from "./paths.ts";
 import { readInside } from "./walk.ts";
@@ -194,6 +195,13 @@ export function readOnlyAs(registry: string, root: string): string | null {
 export function marked(registry: string): Set<string> {
   if (!existsSync(join(registry, BASE_FILE))) return new Set();
   return new Set(parseBase(readInside(registry, BASE_FILE), BASE_FILE, { machine: true }).readOnly);
+}
+
+/* How this machine sorts its bases, for the shells that list them (ADR-0027).
+   No registry is nothing connected, and nothing sorted. */
+export function filed(registry: string): Filed[] {
+  if (!existsSync(join(registry, BASE_FILE))) return [];
+  return parseBase(readInside(registry, BASE_FILE), BASE_FILE, { machine: true }).filed;
 }
 
 /* The one guard of every write into a base: called first by each use case that

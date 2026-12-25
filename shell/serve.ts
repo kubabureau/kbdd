@@ -52,7 +52,7 @@ import { REGISTRY_MADE, connect, create, disconnect, madeRegistry } from "./conn
 import { declare, undeclare } from "./knowledge.ts";
 import { admit } from "./notes.ts";
 import { MAP_LAYOUT_FILES, MACHINE, REGISTRY } from "./paths.ts";
-import { readOnlyAs, writable } from "./registry.ts";
+import { filed, readOnlyAs, writable } from "./registry.ts";
 import { knowledgeFiles, readAtlas, readSnapshot, readBase } from "./read-base.ts";
 import { folders, leadsOutside, underCeiling, within } from "./walk.ts";
 import { type Held, type Holding, createHeld } from "./serve/held.ts";
@@ -447,6 +447,7 @@ const roster = (server: Server): Roster => ({
                                             fixed: b.name === server.holding.registryName(),
                                             knowledge: b.knowledge, ...counted(b),
                                             readOnly: readOnlyAs(server.registryRoot, b.root) !== null })),
+  filed: filed(server.registryRoot),
 });
 
 /* How many notes the declared list actually comes to, and what went wrong if it

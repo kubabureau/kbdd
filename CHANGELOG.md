@@ -18,9 +18,11 @@ The other sections (`Added`, `Changed`, `Fixed`, `Removed`) are for people and h
 - **red:** a link whose text is an image, such as a badge `[![alt](badge.svg)](note.md)`, is read as a link to its target; it was read as a link to the picture. A base in which such a link leads to a note that is not there fails `kbdd check`. Migration: run `kbdd check` and correct the target of each link it names, or write the note.
 - **eased:** an image, `![alt](src)`, is not a link: `kbdd check` asks nothing of its source, and the map draws no edge for it. A base that failed for `![alt](missing.md)` passes ([ADR-0026](kb/02-decisions/ADR-0026-the-reader-shows-images.md)).
 - **eased:** a heading that ends in an id of its own, `## Name {#id}`, is read with the id apart from its name: a required section under such a heading is found, and a link to `#id` leads to it. The id was read as part of the heading's text.
+- **opt-in:** the connections base may say `categories:`, how a person sorts the bases of this machine ([ADR-0027](kb/02-decisions/ADR-0027-a-person-sorts-the-bases.md)). A base that says it about itself is refused; the key had no meaning before.
 
 ### Added
 
+- The connection screen offers a choice of a category and shows a project as one row with a switch between its bases, when the connections base says `categories:`. `kbdd bases --json` and the MCP tool `bases` carry `category`, `project` and `side`.
 - The reader shows the images a note names, `![alt](src)`, and a badge, an image inside a link: from the web (`http:`, `https:`), from the note itself (`data:image/`) and from a file of the project, found from the note as a link is. Any other source shows the image's alt. The reader showed `!` and a link.
 - The server hands the page of an open base the project's images at `/<base>/file/<path>`: image files inside the base, and nothing else. `kb.html` loads them from the folder around it.
 - The MCP tool `check`, and the `check` in the answer of `save_note`, carry `no_section`: the pairs of `broken` whose note is there and lacks only the section the link names. `save_note` and a save on the page refuse a note with such a link, as they refuse a link to a note that is not there.

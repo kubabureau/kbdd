@@ -35,6 +35,7 @@ An ADR records one choice in how the tool is built: the context, the options tha
 | [ADR-0024](ADR-0024-a-stale-reading-is-not-drift.md) | A stale reading of the neighbours is not drift | accepted |
 | [ADR-0025](ADR-0025-a-link-names-its-section.md) | A link names its section, and the check follows it there | accepted |
 | [ADR-0026](ADR-0026-the-reader-shows-images.md) | The reader shows the images a note names | accepted |
+| [ADR-0027](ADR-0027-a-person-sorts-the-bases.md) | A person sorts the bases of a machine in the connections base | accepted |
 
 ## Rules
 

@@ -129,6 +129,7 @@ There are three shells over the rules: the CLI, the server and the MCP shell, wh
 | `compose.ts` | several bases on one map: collapsed neighbours and boundary notes |
 | `required.ts` | what a note must carry: presence is checked, not the value |
 | `language.ts` | what a base language is (a canonical BCP 47 tag), and which one a base's notes are written in, measured against the declared one |
+| `categories.ts` | how a person sorts the bases of this machine: `categories:` read, and the rows of the connection screen |
 | `names.ts` | the name a folder offers for a base: one rule for the server and the connection screen |
 | `words/` | the interface's words in English and Russian, the rule for which of them serve a base language, and the rule for the language a page opens in |
 
