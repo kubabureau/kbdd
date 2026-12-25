@@ -15,13 +15,24 @@
 a.name{color:var(--ink);text-decoration:none;border-radius:var(--r-sm)}
 a.name:hover{color:var(--accent);text-decoration:underline}
 a.name:focus-visible{outline:none;box-shadow:var(--ring)}
-.base .atlas,.base .ro{font-size:var(--text-ui);color:var(--muted)}
+.base .atlas,.base .ro,.base .side{font-size:var(--text-ui);color:var(--muted)}
 .base code{flex:1;min-width:0;font-size:var(--text-sm);color:var(--muted);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .base .acts{display:flex;gap:6px}
 /* A base that is up on this machine and one that is only in the file are not the
    same thing, and the difference has to be visible without reading. */
 .base.down .name{color:var(--muted)}
+
+/* A choice among a few words: which category is seen, and which base of a
+   project its row shows. Quiet, because the names are what is read here. */
+#connection-screen #sort-fault{color:var(--bad)}
+#categories{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px -8px}
+.base .sides{display:flex;gap:2px}
+.pick{padding:3px 8px;border:0;border-radius:var(--r-sm);background:transparent;
+  color:var(--muted);font:inherit;font-size:var(--text-ui);cursor:pointer}
+.pick:hover{color:var(--ink)}
+.pick[aria-pressed="true"]{color:var(--ink);background:var(--accent-soft)}
+.pick:focus-visible{outline:none;box-shadow:var(--ring)}
 
 /* ---------- the folder walk ---------- */
 #where{font-family:var(--font-mono);font-size:var(--text-sm);color:var(--muted);

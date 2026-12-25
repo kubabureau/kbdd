@@ -59,7 +59,7 @@ Note paths run from the base's root. In this base the root is the repository, so
 
 | Tool | Answers | When to reach for it |
 |---|---|---|
-| `bases` | what is connected on the machine: connection word, declared name, path, declared knowledge, declared neighbours, declared language, whether it is read-only here | first of all: the shell has no working folder, and this names what a `base` can be |
+| `bases` | what is connected on the machine: connection word, declared name, path, declared knowledge, declared neighbours, declared language, whether it is read-only here, how the person sorts it (`category`, `project`, `side`) | first of all: the shell has no working folder, and this names what a `base` can be |
 | `notes` | the path, type, status and title of every note | instead of `find` and `grep` over the base |
 | `note` | one note, as it is on disk | instead of `cat`, when the path is already known |
 | `vocabulary` | types, default, strictness, what a note is required to carry (`required`), and the `id` of a required section, to find it by role in a base of any language | **before writing a note** |

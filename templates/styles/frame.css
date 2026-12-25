@@ -154,8 +154,9 @@ body.place-centre{--reader-w:min(820px,78vw);--reader-right:calc((100vw - var(--
    behind it anyway, and on a phone it takes most of the screen — there a plane
    keeps its whole width and is read around the panel. A variable rather than a
    question to the host: it changes with the panel, and an answer asked for in
-   script would trail it by a frame. The map does not read it: it lives under
-   the reader. */
+   script would trail it by a frame. The map lives under the reader and does
+   not move for it; it reads the variable only to fit itself into the part
+   that shows (`#stage-free`, graph.css). */
 body{--plane-free-right:0px}
 body:has(#reader.open):not(.place-centre){--plane-free-right:calc(var(--reader-w) + var(--reader-right))}
 @media (max-width:700px){ body:has(#reader.open){--plane-free-right:0px} }

@@ -35,10 +35,10 @@
  */
 import { spawn } from "node:child_process";
 import { type IncomingMessage, type ServerResponse, createServer } from "node:http";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { isIP } from "node:net";
 import { type NetworkInterfaceInfo, homedir, networkInterfaces } from "node:os";
-import { dirname, isAbsolute, join, resolve } from "node:path";
+import { dirname, extname, isAbsolute, join, resolve } from "node:path";
 
 import { connectionScreenPage, spaPage } from "./assemble.ts";
 import { writeAtomic } from "./atomic.ts";
@@ -52,7 +52,7 @@ import { REGISTRY_MADE, connect, create, disconnect, madeRegistry } from "./conn
 import { declare, undeclare } from "./knowledge.ts";
 import { admit } from "./notes.ts";
 import { MAP_LAYOUT_FILES, MACHINE, REGISTRY } from "./paths.ts";
-import { readOnlyAs, writable } from "./registry.ts";
+import { readOnlyAs, sorting, writable } from "./registry.ts";
 import { knowledgeFiles, readAtlas, readSnapshot, readBase } from "./read-base.ts";
 import { folders, leadsOutside, underCeiling, within } from "./walk.ts";
 import { type Held, type Holding, createHeld } from "./serve/held.ts";
@@ -213,7 +213,8 @@ const BASE_ROUTES: Record<string, BaseRoute> = {
 };
 
 /* The order is the rule: who may ask; then the server's own pages; then an
-   action of one base; then the page of one base; and nothing else is here. */
+   action of one base; then a file of one base; then the page of one base; and
+   nothing else is here. */
 async function route(server: Server, request: IncomingMessage, response: ServerResponse){
   const url = new URL(request.url ?? "/", "http://127.0.0.1");
   const parts = url.pathname.split("/").filter(Boolean);
@@ -228,6 +229,14 @@ async function route(server: Server, request: IncomingMessage, response: ServerR
     const base = openBase(server, parts[0]);
     if (!base){ refusal(response, notOpen(parts[0]), 404); return; }
     await BASE_ROUTES[action](server, ask, base);
+    return;
+  }
+
+  if (request.method === "GET" && parts.length > 2 && parts[1] === FILE_ROUTE){
+    const base = openBase(server, parts[0]);
+    const image = base ? imageOf(base, parts.slice(2)) : null;
+    if (!image){ notHere(server, ask); return; }
+    response.writeHead(200, { "content-type": image.type, ...IMAGE_HEADERS }).end(image.bytes);
     return;
   }
 
@@ -412,12 +421,19 @@ function inside(server: Server, { response, url }: Ask){
    other method finds no page: `bases` is no base's word. */
 async function bases(server: Server, ask: Ask){
   const { request, response } = ask;
-  if (request.method === "GET"){ json(response, roster(server)); return; }
+  if (request.method === "GET"){ answerRoster(server, response); return; }
   if (request.method !== "POST"){ notHere(server, ask); return; }
   try { act(server, JSON.parse(await body(request))); }
   /* A body that is not even JSON is the asker's fault: 400. */
   catch (err){ refusal(response, err, 400); return; }
-  json(response, roster(server));
+  answerRoster(server, response);
+}
+
+/* The registry is edited by hand, and saved half-way it cannot be read. The
+   screen then hears why, and the server goes on. */
+function answerRoster(server: Server, response: ServerResponse){
+  try { json(response, roster(server)); }
+  catch (err){ refusal(response, err, 500); }
 }
 
 /* What the screen is told about the bases. Paths as they are on disk, because
@@ -438,6 +454,7 @@ const roster = (server: Server): Roster => ({
                                             fixed: b.name === server.holding.registryName(),
                                             knowledge: b.knowledge, ...counted(b),
                                             readOnly: readOnlyAs(server.registryRoot, b.root) !== null })),
+  sorting: sorting(server.registryRoot),
 });
 
 /* How many notes the declared list actually comes to, and what went wrong if it
@@ -538,6 +555,56 @@ function walked(path: unknown): string {
   return resolve(path);
 }
 
+/* ---------- the files of one base ---------- */
+
+/* The action under which a page is handed the project's images, at
+   `/<base>/<this>/<path>`. Named once, for the route and for the page that is
+   told where its files answer (`filesAt`, core/payload.ts). */
+const FILE_ROUTE = "file";
+
+/* What the server hands out as an image, by extension, and the type it says. */
+const IMAGE_TYPES: Record<string, string> = {
+  png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif",
+  webp: "image/webp", avif: "image/avif", svg: "image/svg+xml",
+};
+
+/* Every image goes out under these. An SVG is a document when a browser is
+   sent to its address, and a script in it would run as this server, which
+   takes writes: the sandbox and the empty policy leave it a picture. The type
+   is not guessed again by the browser, and a page of another site is not
+   given the file to show. Not kept: the file may change under the page. */
+const IMAGE_HEADERS = {
+  "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+  "x-content-type-options": "nosniff",
+  "cross-origin-resource-policy": "same-origin",
+  "cache-control": "no-store",
+};
+
+/* An image of the project that a note of the base shows (`![alt](src)`), or
+ * null when there is nothing here to hand out.
+ *
+ * A page asks for it by the path from the base's root, each name encoded. It
+ * is a file of the project and not of the knowledge, as the file a link may
+ * lead to is (`hasFile`): a README shows a picture from `docs/`. So the rule
+ * is not «declared» but «an image, inside the base»: an extension of the
+ * list above, and a path that stays inside the base on disk. The disk alone is
+ * asked (`leadsOutside`): it answers for a path that climbs, for one that
+ * starts at the root of the disk and for a link on the way that leads out, and
+ * a second test by the spelling would only repeat it. A folder named like an
+ * image is not read, so it is not here either. One answer for every refusal,
+ * so the route does not tell a file that is there and refused from one that
+ * is not.
+ */
+function imageOf(base: Held, names: string[]): { type: string; bytes: Buffer } | null {
+  let path: string;
+  try { path = names.map((name) => decodeURIComponent(name)).join("/"); } catch { return null; }
+  const extension = extname(path).slice(1).toLowerCase();
+  if (!Object.hasOwn(IMAGE_TYPES, extension)) return null;
+  if (leadsOutside(base.root, path)) return null;
+  try { return { type: IMAGE_TYPES[extension], bytes: readFileSync(join(base.root, path)) }; }
+  catch { return null; }
+}
+
 /* ---------- the pages of one base ---------- */
 
 async function page(server: Server, base: Held){
@@ -546,7 +613,10 @@ async function page(server: Server, base: Held){
   /* The page of a base this machine reads only shows no way to edit it: the
      write would be refused here anyway, and a button that only ever fails is a
      fault the person meets (ADR-0012). */
-  const text = await spaPage(readOnlyAs(registryRoot, base.root) !== null ? { ...payload, readOnly: true } : payload);
+  /* And it is told where the project's files answer, for the images its notes
+     show. */
+  const told = { ...payload, filesAt: `/${base.name}/${FILE_ROUTE}/` };
+  const text = await spaPage(readOnlyAs(registryRoot, base.root) !== null ? { ...told, readOnly: true } : told);
   return text.replace("</body>", watching.live([base.name]) + "</body>");
 }
 

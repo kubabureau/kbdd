@@ -142,8 +142,33 @@ export function resolveLink(base: string, target: string): string | null {
    from the middle. */
 export const LINK = /\[((?:[^\]\\\n]|\\.)+)\]\((?:<([^<>\n]*)>|((?:[^()\s]|\([^()\s]*\))+))(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?[ \t]*\)/g;
 
-/* Where a link of `LINK` leads, whichever form its destination was written in. */
+/* Where a link of `LINK` leads, whichever form its destination was written in.
+   An image of `IMAGE` keeps its source in the same groups. */
 export const linkTarget = (m: RegExpMatchArray | string[]): string => m[2] ?? m[3];
+
+/* An image: `![alt](src)`, with the destination in the forms a link's takes.
+   The alt is the first group and may be empty; the source is `linkTarget` of
+   the match. A `!` written escaped is text, and what follows it is a link.
+
+   An image is not a link: it shows something and leads nowhere, so it is no
+   edge on the map and `kbdd check` asks nothing of its source. But the two are
+   written alike, so both readers of a note take the images out first and look
+   for links in what is left (`imageless`, and `inline` in markdown.ts): read
+   in the other order, `![alt](x.md)` is a link to `x.md` with a `!` before it,
+   and a badge, a link whose text is an image, is a link to the picture. Global
+   like `LINK`, and read the same way. */
+export const IMAGE = /(?<!\\)!\[((?:[^\]\\\n]|\\.)*)\]\((?:<([^<>\n]*)>|((?:[^()\s]|\([^()\s]*\))+))(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?[ \t]*\)/g;
+
+/* The text with each image blanked to a filler of the same length, so a match
+   found here is at the same place in the text. The filler is a character a
+   link's text may hold, so a badge is still a link with text; the reader sets
+   an image aside under the same character. */
+const FILLER = "\u0002";
+export const imageless = (text: string) => text.replace(IMAGE, (image) => FILLER.repeat(image.length));
+
+/* The links a note writes in its prose: code, comments and front matter cut
+   out, and images set aside. */
+const written = (text: string) => imageless(prose(text)).matchAll(LINK);
 
 /* The text of a link as a person reads it: an escaped bracket or backslash
    without its backslash. */
@@ -157,7 +182,7 @@ export const asLinkText = (text: string) => text.replace(/[[\]\\]/g, "\\$&");
    order of writing. A separate question from `noteTargets`, which reads only the
    declared ones, and asked of the same prose for the same reason. */
 export function undeclaredTargets(text: string, bases: Bases): string[] {
-  return [...prose(text).matchAll(LINK)]
+  return [...written(text)]
     .map(linkTarget)
     .filter((target) => looksLikeBase(target, bases) !== null);
 }
@@ -169,7 +194,7 @@ export function undeclaredTargets(text: string, bases: Bases): string[] {
    because a report about a link names the one the person typed. */
 export function noteTargets(base: string, text: string, bases: Bases = {}): LinkTarget[] {
   const out: LinkTarget[] = [];
-  for (const m of prose(text).matchAll(LINK)){
+  for (const m of written(text)){
     const target = linkTarget(m);
     if (target.startsWith("#") || !NOTE_HREF.test(target)) continue;
     const other = splitBase(target, bases);
@@ -178,6 +203,33 @@ export function noteTargets(base: string, text: string, bases: Bases = {}): Link
     if (other){ out.push({ target, base: other.base, resolved: resolveLink("", other.rest) }); continue; }
     if (isExternal(target)) continue;
     out.push({ target, base: null, resolved: resolveLink(base, target) });
+  }
+  return out;
+}
+
+/* A link that names a section, and the note the section is looked for in. */
+export interface PlaceTarget { target: string; resolved: string | null; fragment: string }
+
+/* Every link in the prose that names a section of a note of this base: of
+   another note (`b.md#part`) or of the note itself (`#part`), where
+   `resolved` is that note. The fragment is as written; which heading it means
+   is the reader's rule (`sectionOf` in markdown.ts), not a rule about links.
+
+   A link into another base is not here: `neighbour:` is shaped as a scheme
+   and goes out with the web, declared or not. The reader opens the
+   neighbour's page at the note and drops the section (markdown.ts), so there
+   the section is not a place the link is followed to, and a note of another
+   base is not read to check a link of this one. */
+export function placeTargets(base: string, text: string): PlaceTarget[] {
+  const out: PlaceTarget[] = [];
+  for (const m of written(text)){
+    const target = linkTarget(m);
+    const hash = target.indexOf("#");
+    if (hash < 0) continue;
+    const fragment = target.slice(hash + 1);
+    if (hash === 0){ out.push({ target, resolved: base, fragment }); continue; }
+    if (!NOTE_HREF.test(target) || isExternal(target)) continue;
+    out.push({ target, resolved: resolveLink(base, target), fragment });
   }
   return out;
 }

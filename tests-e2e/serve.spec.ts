@@ -48,9 +48,13 @@ const FIXTURE = "tests-e2e/machine/connections";
  * is a person working. Which file the positions come from is the part that
  * belongs to this test, and `layout.path` still says it.
  *
+ * Where the project's files answer is dropped for the first reason: it is a
+ * fact about where the page stands, the server's route for one and the folder
+ * above for the other (`filesAt`, core/payload.ts).
+ *
  * Everything else must agree exactly. */
-const alike = (data: { bases: unknown; layout: { path: string } }) => {
-  const { bases, layout, ...rest } = data;
+const alike = (data: { bases: unknown; layout: { path: string }; filesAt?: string }) => {
+  const { bases, layout, filesAt, ...rest } = data;
   return { ...rest, layout: { path: layout.path } };
 };
 

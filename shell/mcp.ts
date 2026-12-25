@@ -204,13 +204,15 @@ const count: Schema = { type: "integer" };
 const yesNo: Schema = { type: "boolean" };
 
 /* What `check` finds in one base, the same in `check` and after `save_note`.
-   `broken` is a pair, the note and the target it names. */
+   `broken` is a pair, the note and the target it names, and `no_section`
+   holds the pairs of it whose note is there and lacks the section named. */
 const INSPECTED: Record<string, Schema> = {
   counted: closed({ notes: count, artefacts: count }),
   declares: textOrNull,
   drift: listOf(text),
   stale_readings: listOf(text),
   broken: listOf({ type: "array", items: text, minItems: 2, maxItems: 2 }),
+  no_section: listOf({ type: "array", items: text, minItems: 2, maxItems: 2 }),
   unchecked: listOf(closed({ note: text, target: text, base: text, wanted: text, why: { anyOf: [
     closed({ kind: { enum: ["many"] } }),
     closed({ kind: { enum: ["unreadable"] },
@@ -230,10 +232,11 @@ const INSPECTED: Record<string, Schema> = {
 const INSPECTED_OPTIONAL = ["language"];
 
 /* One base's answer in the contract's words. `staleReadings` is
-   `stale_readings` on the wire, beside `drift`; `readOnly` is `read_only` and
-   comes after `outside`, and `language` follows only when there is one. */
-const inspectedOnWire = ({ counted, declares, drift, staleReadings, readOnly, language, ...found }: Inspected) =>
-  ({ counted, declares, drift, stale_readings: staleReadings, ...found, read_only: readOnly,
+   `stale_readings` on the wire, beside `drift`; `noSection` is `no_section`,
+   beside `broken`; `readOnly` is `read_only` and comes after `outside`, and
+   `language` follows only when there is one. */
+const inspectedOnWire = ({ counted, declares, drift, staleReadings, broken, noSection, readOnly, language, ...found }: Inspected) =>
+  ({ counted, declares, drift, stale_readings: staleReadings, broken, no_section: noSection, ...found, read_only: readOnly,
      ...(language ? { language } : {}) });
 
 /* One base of a sweep in the contract's words: the answer spread beside the
@@ -251,6 +254,9 @@ interface Tool {
   run(params: Args): Answer | Promise<Answer>;
 }
 
+/* How the person sorts a base on this machine (ADR-0027). */
+const sorted = { category: textOrNull, project: textOrNull, side: textOrNull };
+
 const basesTool: Tool = {
   name: "bases",
   description: "Every base connected on this machine: the word it is connected "
@@ -267,14 +273,17 @@ const basesTool: Tool = {
     + "base this machine connected read-only: every tool reads it, and every tool "
     + "that writes into it refuses. A base that cannot be read says why in `error`, "
     + "with `knowledge`, `neighbours` and `language` null; `read_only` is still there, "
-    + "because the registry says it, not the base.",
+    + "because the registry says it, not the base. `category`, `project` and "
+    + "`side` are how the person sorts the bases of this machine: the bases of one "
+    + "project share `project` and differ by `side`; each is null when the registry "
+    + "does not say it or its `categories:` cannot be read.",
   inputSchema: { type: "object", properties: {} },
   outputSchema: closed({ bases: listOf({ anyOf: [
     closed({ name: text, declares: textOrNull, root: text, knowledge: listOf(text),
              neighbours: { type: "object", additionalProperties: text }, language: text,
-             read_only: yesNo }),
+             read_only: yesNo, ...sorted }),
     closed({ name: text, root: text, knowledge: { type: "null" }, neighbours: { type: "null" },
-             language: { type: "null" }, read_only: yesNo, error: text }),
+             language: { type: "null" }, read_only: yesNo, ...sorted, error: text }),
   ] }) }),
   /* The command's `bases --json` prints the same rows: one answer, computed
      in `connections.ts`. */
@@ -410,6 +419,9 @@ const checkTool: Tool = {
     + "base requires of them — each of those carries the `note` that falls "
     + "short, `why`, and the `hand` whose editing fixes it, which is the note "
     + "itself unless a closer stayed silent. Empty lists are the green answer. "
+    + "A link that names a section (`note.md#heading`, or `#heading` for the note "
+    + "itself) leads nowhere when the note has no such heading; `no_section` "
+    + "repeats those of `broken` whose note is there and lacks only the section. "
     + "`stale_readings` names the notes whose reading of the neighbours is "
     + "behind them: a neighbour changed and this base did not, so it is a "
     + "notice, not a fault and not drift, and the next build of the base "

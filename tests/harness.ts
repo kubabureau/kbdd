@@ -6,6 +6,7 @@
  */
 
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { type AddressInfo, createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -48,6 +49,26 @@ export function temporary(prefix: string): string {
   const dir = mkdtempSync(join(tmpdir(), prefix));
   TEMPORARY.push(dir);
   return dir;
+}
+
+/* A port nothing holds at this moment, for a server a suite starts.
+ *
+ * Asked of the system, not written in the suite: a port named by number is free
+ * only until another server takes it, a `kbdd serve` left running or a second
+ * run of the suites, and then the suite fails on a machine where nothing is
+ * broken. `serve --port 0` is refused (the line it prints must say where it
+ * answers), so the port is found here and handed over by number. Between the
+ * probe's close and the server's start another process may take it; that is a
+ * moment, where a fixed number is for ever. */
+export function freePort(): Promise<number> {
+  return new Promise((done, fail) => {
+    const probe = createServer();
+    probe.once("error", fail);
+    probe.listen(0, "127.0.0.1", () => {
+      const { port } = probe.address() as AddressInfo;
+      probe.close(() => done(port));
+    });
+  });
 }
 
 /* `never`, and a declaration rather than an arrow, so the compiler reads a call

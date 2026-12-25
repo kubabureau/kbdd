@@ -20,6 +20,7 @@ entities:
   - {id: core-markdown, type: module, label: core/markdown.ts, ring: domain, role: "the reader's markdown parser: a note's text in, its HTML out; what it does not know about the base comes in as an argument"}
   - {id: core-measures, type: module, label: core/measures.ts, ring: domain, role: "readings about the neighbouring bases: computed afresh, not accumulated"}
   - {id: core-mermaid, type: module, label: core/mermaid.ts, ring: domain, role: "a graph into a mermaid block for a note"}
+  - {id: core-categories, type: module, label: core/categories.ts, ring: domain, role: "how a person sorts the bases of this machine: `categories:` read, and the rows of the connection screen"}
   - {id: core-names, type: module, label: core/names.ts, ring: domain, role: "the name a folder offers for a base: one rule for the server and the connection screen"}
   - {id: core-connection-screen, type: module, label: core/connection-screen.ts, ring: domain, role: "the contract between the server and the connection screen: what is asked and what is answered"}
   - {id: core-payload, type: module, label: core/payload.ts, ring: domain, role: "the shape of the payload the build hands the page, and its version; internal, not a contract with clients (ADR-0021)"}
@@ -289,6 +290,7 @@ relations:
   - {type: imports, from: shell-read-base, to: core-graph}
   - {type: imports, from: shell-read-base, to: core-measures}
   - {type: imports, from: shell-read-base, to: core-links}
+  - {type: imports, from: shell-read-base, to: core-markdown}
   - {type: imports, from: shell-read-base, to: core-refusal}
   - {type: imports, from: shell-read-base, to: core-payload}
   - {type: imports, from: shell-read-base, to: core-spa}
@@ -475,6 +477,10 @@ relations:
   - {type: imports, from: templates-js-connection-screen, to: templates-connection-screen-roster}
   - {type: imports, from: templates-js-connection-screen, to: templates-connection-screen-status-line}
   - {type: imports, from: templates-js-connection-screen, to: templates-connection-screen-screen}
+  - {type: imports, from: templates-connection-screen-bases-view, to: core-categories}
+  - {type: imports, from: core-base, to: core-categories}
+  - {type: imports, from: core-connection-screen, to: core-categories}
+  - {type: imports, from: shell-registry, to: core-categories}
   - {type: imports, from: templates-connection-screen-bases-view, to: templates-connection-screen-client}
   - {type: imports, from: templates-connection-screen-bases-view, to: templates-connection-screen-knowledge}
   - {type: imports, from: templates-connection-screen-bases-view, to: templates-connection-screen-names}

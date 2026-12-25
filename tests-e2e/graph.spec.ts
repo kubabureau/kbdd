@@ -78,6 +78,33 @@ test("the graph is fitted into the viewport, not left off screen", async ({ page
   expect(seen).toBe(payload(".kbdd/kb.html").notes.length);
 });
 
+/* The stage runs under the reader, so «the window» is not what a person sees
+   of the map while a note is open at the edge. Fit is the answer to «show me
+   all of it», and a third of it under the panel is not all of it. */
+test("with the reader open, Fit puts the map beside the reader and not under it", async ({ page }) => {
+  const box = () => page.evaluate(() => {
+    const circles = [...document.querySelectorAll("#nodes .node circle")].map((c) => c.getBoundingClientRect());
+    return { left: Math.min(...circles.map((r) => r.left)), right: Math.max(...circles.map(r => r.right)),
+             edge: document.querySelector("#reader")!.getBoundingClientRect().left, width: innerWidth };
+  });
+  await page.locator("#btn-fit").click();
+  const alone = await box();
+  /* Without the reader the map has the whole window, and stands in its middle. */
+  expect(Math.abs((alone.left + alone.right) / 2 - alone.width / 2)).toBeLessThan(20);
+
+  await page.evaluate(() => window.__kbdd.open(window.__kbdd.NODES[0].id, false));
+  await expect(page.locator("#reader")).toHaveClass(/open/);
+  /* The panel slides in; where it stands is asked once it has stopped. */
+  await page.locator("#reader").evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  await page.locator("#btn-fit").click();
+  const beside = await box();
+  expect(beside.edge).toBeLessThan(beside.width - 100);
+  expect(beside.right).toBeLessThanOrEqual(beside.edge);
+  expect(beside.left).toBeGreaterThanOrEqual(0);
+  /* In the middle of what is left, not pushed against the panel. */
+  expect(Math.abs((beside.left + beside.right) / 2 - beside.edge / 2)).toBeLessThan(20);
+});
+
 test("the stage fills the window and the reader sits above it", async ({ page }) => {
   const layers = await page.evaluate(() => {
     const z = (sel: string) => getComputedStyle(document.querySelector(sel)!).zIndex;

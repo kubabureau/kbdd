@@ -55,6 +55,8 @@ export const PORT = {
   language: 6700,
   touch: 6800,
   readOnly: 6900,    // a base this machine connected read-only (ADR-0012)
+  images: 7000,      // a base whose notes show images of the project
+  categories: 7100,  // a registry that sorts its bases (ADR-0027)
 };
 
 export const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -321,7 +323,7 @@ export const servedAtlas = async (port: number) => {
   const declared = fs.readFileSync(file, "utf8");
   const held = declared
     .replace(/^ {2}neighbour: atlas-neighbour$/m, `  neighbour: ${path.resolve(ROOT, "tests-e2e/atlas-neighbour")}`)
-    .replace(/^ {2}kbdd: kbdd$/m, `  kbdd: ${path.resolve(ROOT)}`);
+    .replace(/^ {2}kbdd: kbdd-public$/m, `  kbdd: ${path.resolve(ROOT)}`);
   /* Said rather than served wrong: a fixture whose neighbours were renamed
      would give an atlas with none, and every test below would ask the wrong
      page. */

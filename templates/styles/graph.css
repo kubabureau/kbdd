@@ -15,6 +15,12 @@
    No test holds this line: Chromium does carry the property inward, so there it
    is redundant and a test would pass with it gone. It is here for the engine
    that does not, and the phone is the only place it can be seen. */
+/* The measure of what the reader takes of the stage: as wide as the page says
+   a plane has lost on the right, and nothing else. The stage itself stays
+   whole, because the map is dragged and read under the panel too; only Fit asks
+   how much of it can be seen (camera.ts). */
+#stage-free{position:absolute;top:0;right:0;height:0;width:var(--plane-free-right);
+            visibility:hidden;pointer-events:none}
 #svg,#svg text{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #svg{width:100%;height:100%;display:block;cursor:grab}
 #svg.panning{cursor:grabbing}

@@ -10,7 +10,7 @@ The repository follows GitFlow. `develop` is the default branch: work goes on a 
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/), and one commit holds one logical change.
 
-Before a pull request: `npm run lint`, `npm run typecheck`, `npm test` and `kbdd check`, which the git hooks also run. CI runs the linter, the typecheck, the unit suites and `kbdd check` on Linux and macOS for every push and pull request to `develop` and `main` (`.github/workflows/ci.yml`). Its browser job may fail without failing the run: the browser tests are sensitive to load, and the pre-push hook is where they must be green. A change that a base can feel is written in `CHANGELOG.md` under `## [Unreleased]`, in the form its head describes.
+Before a pull request: `npm run lint`, `npm run typecheck`, `npm test` and `kbdd check`, which the git hooks also run. CI runs the linter, the typecheck, the unit suites and `kbdd check` on Linux and macOS for every push and pull request to `develop` and `main` (`.github/workflows/ci.yml`). Its browser job fails the run like the others: the browser tests are sensitive to load, and a red run there is a defect to find, not to retry. A change that a base can feel is written in `CHANGELOG.md` under `## [Unreleased]`, in the form its head describes.
 
 A decision about how the tool is built is an ADR in [the tool's own base](kb/README.md), written by [the conventions](kb/00-meta/conventions.md): the context, the options that are not taken and why. A change that moves the architecture updates the module map and the notes in the same change.
 
@@ -129,6 +129,7 @@ There are three shells over the rules: the CLI, the server and the MCP shell, wh
 | `compose.ts` | several bases on one map: collapsed neighbours and boundary notes |
 | `required.ts` | what a note must carry: presence is checked, not the value |
 | `language.ts` | what a base language is (a canonical BCP 47 tag), and which one a base's notes are written in, measured against the declared one |
+| `categories.ts` | how a person sorts the bases of this machine: `categories:` read, and the rows of the connection screen |
 | `names.ts` | the name a folder offers for a base: one rule for the server and the connection screen |
 | `words/` | the interface's words in English and Russian, the rule for which of them serve a base language, and the rule for the language a page opens in |
 

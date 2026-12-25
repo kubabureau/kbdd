@@ -56,13 +56,11 @@ jobs:
   browser:
     name: browser tests (ubuntu-latest)
     runs-on: ubuntu-latest
-    # Allowed to fail, and the run stays green without it. The browser tests are
-    # sensitive to load: a defect that leaves an idle machine green turns runs
-    # red when the cores are busy (playwright.config.ts says why there are no
-    # retries). A shared runner is a busy machine of unknown size, so a red run
-    # here is a reason to look, not a verdict. The verdict is the pre-push hook,
-    # which runs the same suite on the machine of the person who pushes.
-    continue-on-error: true
+    # A red run fails the build. The browser tests are sensitive to load: a
+    # defect that leaves an idle machine green turns runs red when the cores are
+    # busy, and a shared runner is such a machine, so this job is where that kind
+    # of defect shows by default. A red run here is a defect to find and fix,
+    # not to retry (playwright.config.ts says why there are no retries).
     steps:
       - uses: actions/checkout@v7
 

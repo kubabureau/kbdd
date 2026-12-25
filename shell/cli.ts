@@ -35,8 +35,8 @@ import { spaPage } from "./assemble.ts";
 import { writeAtomic } from "./atomic.ts";
 import { type Inspected, type Outcome, apply, inspect, sweep } from "./built.ts";
 import { REGISTRY_MADE, connect, disconnect, init, listing } from "./connections.ts";
-import { BUILT, BASE_FILE, REGISTRY, isBase, sameFile } from "./paths.ts";
-import { baseAt, connected, declaring, isRegistry, marked, readOnlyAs, writable } from "./registry.ts";
+import { BUILT, BASE_FILE, REGISTRY, ROOT_FROM, isBase, sameFile } from "./paths.ts";
+import { baseAt, connected, declaring, isRegistry, marked, readOnlyAs, sorting, writable } from "./registry.ts";
 import { readBase } from "./read-base.ts";
 import { leadsOutside } from "./walk.ts";
 
@@ -275,7 +275,7 @@ function speakHeader(name: string, { counted, unchecked, silent }: Inspected, fa
 }
 
 /* A line per fault, and for drift the way to mend it. */
-function speakFaults(name: string, { drift, broken, unmet, readOnly }: Inspected){
+function speakFaults(name: string, { drift, broken, noSection, unmet, readOnly }: Inspected){
   for (const path of drift) process.stdout.write(`${DRIFT} ${path}\n`);
   /* The command, not a script: a base has no package.json of its own
      (ADR-0009). Not for a base this machine reads only: that build is refused
@@ -285,6 +285,12 @@ function speakFaults(name: string, { drift, broken, unmet, readOnly }: Inspected
     ? "       out of step with its build and read-only here: it is rebuilt where the base is written\n"
     : `       out of sync. Run: kbdd build ${name}\n`);
   for (const [note, target] of broken) process.stdout.write(`${DRIFT} ${note} -> ${target}\n`);
+  /* The file such a link names is there, so its line alone reads as the tool's
+     mistake. Said under the lines, not on them: a line is `note -> target` for
+     every broken link, and scripts read it (ADR-0021). */
+  if (noSection.length) process.stdout.write(`       ${noSection.length} of these `
+    + `${noSection.length === 1 ? "names" : "name"} a section its note does not have: `
+    + "the note is there, the heading is not\n");
   for (const { note, why } of unmet) process.stdout.write(`${DRIFT} ${note}: ${why}\n`);
 }
 
@@ -367,7 +373,9 @@ async function spa(call: Invocation){
      whole, so an interrupted run leaves the old page and not half of one. */
   const away = leadsOutside(call.root, BUILT.spa);
   if (away) throw away;
-  writeAtomic(join(call.root, BUILT.spa), await spaPage(baseRead.payload));
+  /* The page is told where the project's files are from it, for the images
+     its notes show: it opens from a file, and the files lie around it. */
+  writeAtomic(join(call.root, BUILT.spa), await spaPage({ ...baseRead.payload, filesAt: ROOT_FROM.spa }));
   process.stdout.write(`${CHANGED}  ${BUILT.spa}\n`);
   return 0;
 }
@@ -384,6 +392,9 @@ async function spa(call: Invocation){
  * one.
  */
 function bases(call: Invocation){
+  /* Beside the answer and not in it: the bases are all there, only unsorted. */
+  const { fault } = sorting(REGISTRY);
+  if (fault) process.stderr.write(`the connections base sorts nothing: ${fault} (kbdd ADR-0027)\n`);
   /* One answer for both shells, computed in `connections.ts`: a hook that
      cannot hold an MCP session reads the same rows an agent reads. */
   if (call.flags.has("--json")){

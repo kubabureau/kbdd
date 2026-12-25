@@ -1,6 +1,6 @@
 ---
 type: map
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # How the tool is built
@@ -58,6 +58,7 @@ flowchart LR
         core_markdown["core/markdown.ts<br/>the reader's markdown parser: a note's text in, its HTML out; what it does not know about the base comes in as an argument"]
         core_measures["core/measures.ts<br/>readings about the neighbouring bases: computed afresh, not accumulated"]
         core_mermaid["core/mermaid.ts<br/>a graph into a mermaid block for a note"]
+        core_categories["core/categories.ts<br/>how a person sorts the bases of this machine: `categories:` read, and the rows of the connection screen"]
         core_names["core/names.ts<br/>the name a folder offers for a base: one rule for the server and the connection screen"]
         core_connection_screen["core/connection-screen.ts<br/>the contract between the server and the connection screen: what is asked and what is answered"]
         core_payload["core/payload.ts<br/>the shape of the payload the build hands the page, and its version; internal, not a contract with clients (ADR-0021)"]
@@ -325,6 +326,7 @@ flowchart LR
     shell_read_base -- "imports" --> core_graph
     shell_read_base -- "imports" --> core_measures
     shell_read_base -- "imports" --> core_links
+    shell_read_base -- "imports" --> core_markdown
     shell_read_base -- "imports" --> core_refusal
     shell_read_base -- "imports" --> core_payload
     shell_read_base -- "imports" --> core_spa
@@ -511,6 +513,10 @@ flowchart LR
     templates_js_connection_screen -- "imports" --> templates_connection_screen_roster
     templates_js_connection_screen -- "imports" --> templates_connection_screen_status_line
     templates_js_connection_screen -- "imports" --> templates_connection_screen_screen
+    templates_connection_screen_bases_view -- "imports" --> core_categories
+    core_base -- "imports" --> core_categories
+    core_connection_screen -- "imports" --> core_categories
+    shell_registry -- "imports" --> core_categories
     templates_connection_screen_bases_view -- "imports" --> templates_connection_screen_client
     templates_connection_screen_bases_view -- "imports" --> templates_connection_screen_knowledge
     templates_connection_screen_bases_view -- "imports" --> templates_connection_screen_names

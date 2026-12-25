@@ -21,7 +21,8 @@ import type { Inspected } from "../shell/built.ts";
 import type { Entry } from "../core/connection-screen.ts";
 
 /* What `check` answers for one base, in the contract's words. */
-type InspectedOnWire = Omit<Inspected, "readOnly" | "staleReadings"> & { read_only: boolean; stale_readings: string[] };
+type InspectedOnWire = Omit<Inspected, "readOnly" | "staleReadings" | "noSection">
+  & { read_only: boolean; stale_readings: string[]; no_section: [string, string][] };
 import { listing } from "../shell/connections.ts";
 import { TOOLS, methods } from "../shell/mcp.ts";
 import { BASE_FILE, DATA, REGISTRY } from "../shell/paths.ts";
@@ -363,6 +364,20 @@ async function refusing(){
   const dangling = await save("kb/new.md", "---\ntype: note\n---\n\n# A\n\n[никуда](нет.md)\n");
   ok("a link that leads nowhere is refused, and the target is named",
      dangling.bad && dangling.text.includes("нет.md"), dangling.text);
+
+  /* A section is looked for where the note is: in another note of the base,
+     read from disk, and in the text being written when the link names the
+     note itself. */
+  const lostSection = await save("kb/new.md", "---\ntype: note\n---\n\n# A\n\n[одно](one.md#нет-такого)\n");
+  ok("a link to a section the note does not have is refused, and the target is named",
+     lostSection.bad && lostSection.text.includes("one.md#нет-такого"), lostSection.text);
+  const lostHere = await save("kb/new.md", "---\ntype: note\n---\n\n# A\n\n[здесь](#нет-такого)\n");
+  ok("and so is one to a section the note being written does not have",
+     lostHere.bad && lostHere.text.includes("#нет-такого"), lostHere.text);
+  const foundSection = await save("kb/new.md",
+    "---\ntype: note\n---\n\n# A\n\n## Часть\n\n[одно](one.md#Одно) [здесь](#часть)\n");
+  ok("a link to a section that is there is written", !foundSection.bad, foundSection.text);
+  rmSync(join(root, "kb/new.md"));
 
   const outside = await save("elsewhere/new.md", "---\ntype: note\n---\n\n# A\n");
   ok("a path the project never declared as knowledge is refused",
@@ -1075,6 +1090,12 @@ async function branches(){
   const [torn] = (await asked("check", { base: holed })).bases;
   ok("a link that leads nowhere is a pair, the note and the target",
      JSON.stringify(torn?.broken) === '[["kb/hole.md","nowhere.md"]]', JSON.stringify(torn?.broken));
+  ok("and it lacks its note, not a section of one", JSON.stringify(torn?.no_section) === "[]", JSON.stringify(torn));
+  const headless = scratch({ ...NOTES, "kb/hole.md": "---\ntype: note\n---\n\n# Дыра\n\n[нет](one.md#no-such)\n" });
+  const [astray] = (await asked("check", { base: headless })).bases;
+  ok("a link to a section its note does not have is broken, and named as lacking the section",
+     JSON.stringify(astray?.broken) === '[["kb/hole.md","one.md#no-such"]]'
+     && JSON.stringify(astray?.no_section) === '[["kb/hole.md","one.md#no-such"]]', JSON.stringify(astray));
 
   /* The vocabulary of a base that requires something, in both forms a demand
      takes: a section, closing, answered back; and a label line. */

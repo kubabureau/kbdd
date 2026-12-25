@@ -51,7 +51,7 @@ required:
 # What the base calls itself. This is its identity: a neighbour points to it by
 # this name, not by the one it is connected under on someone's machine
 # (ADR-0007). It is also the name offered on connecting.
-name: kbdd
+name: kbdd-public
 
 # The paths the tool reads as notes, from the project root.
 #

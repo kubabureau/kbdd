@@ -117,7 +117,7 @@ flowchart TD
 
 - **Version.** kbdd is at 0.x, and three things that others rely on can still change: what `kbdd check` demands of a base, the commands and flags of the CLI, and the tools of the MCP server. While the version is 0.x, a change that breaks one of them raises the minor number, and every other change raises the patch number, which is how npm reads `^0.8.0`. A change that turns a green base red comes with its migration in the section `### Bases` of [the changelog](CHANGELOG.md) ([ADR-0021](kb/02-decisions/ADR-0021-versions.md)).
 - **Node.** 22.18 or newer. An older node stops every command with one line that names the version it needs.
-- **Platforms.** kbdd is developed on macOS. For every push and pull request, CI runs the linter, the typecheck, the unit suites and `kbdd check` on macOS and on Linux, each on Node 22.18 and on the newest long-term version. The browser tests run before a push, on the machine of the person who pushes, and in a CI job on Linux that may fail without failing the run, because they are sensitive to load. Windows is not tested. The code branches on the platform in one place, the program that shows a folder: `open` on macOS, `explorer` on Windows, `xdg-open` elsewhere.
+- **Platforms.** kbdd is developed on macOS. For every push and pull request, CI runs the linter, the typecheck, the unit suites and `kbdd check` on macOS and on Linux, each on Node 22.18 and on the newest long-term version. The browser tests run before a push, on the machine of the person who pushes, and in a CI job on Linux. Windows is not tested. The code branches on the platform in one place, the program that shows a folder: `open` on macOS, `explorer` on Windows, `xdg-open` elsewhere.
 - **Browsers.** The browser tests run in Chromium.
 - **Languages.** The interface speaks English and Russian. A base declares its own language, and its notes can be in any ([Data format](#data-format)).
 
@@ -184,6 +184,8 @@ kbdd check --all   # 1 if any base is red; 2 if any base cannot be read
 kbdd build --all   # rebuild everything connected, without stopping at a failure
 ```
 
+A link is checked as far as it names: `[x](note.md#heading)` is broken when the note is there and has no such heading, and `kbdd check` says under its lines how many of them lack only the section ([ADR-0025](kb/02-decisions/ADR-0025-a-link-names-its-section.md)).
+
 A base that the registry names but that is not on disk is marked `absent` and does not affect the exit code: on another machine, not everything is connected ([ADR-0008](kb/02-decisions/ADR-0008-unverifiable-is-not-broken.md)).
 
 A reading of the neighbours that is behind them is not drift ([ADR-0024](kb/02-decisions/ADR-0024-a-stale-reading-is-not-drift.md)). A base may hold a measurement, a table of numbers about its neighbours that a build writes into a note; the connections base counts the notes and links of every connected base this way. Such a table changes when a neighbour changes, with no change in the base that holds it. So `kbdd check` names the note with `stale` and the command that refreshes it, `kbdd build <name>`, and it does not affect the exit code. A diagram that differs from the base's own data is drift, as before.
@@ -226,6 +228,8 @@ A last argument that is not an option names another connections base to serve in
 
 A base is served at `/<name>`, by the word it is connected under. The server keeps five words for itself — `atlas`, `bases`, `events`, `folders` and `inside` — and refuses them as connection words. A base that declares one of them as its name is connected under a word from its folder.
 
+The reader shows the images a note names, `![alt](src)`: from the web, from the note itself (`data:image/`), and from a file of the project, which the server hands the page at `/<name>/file/<path>` and `kb.html` loads from the folder around it ([ADR-0026](kb/02-decisions/ADR-0026-the-reader-shows-images.md)). Any other source shows the image's alt.
+
 By default it answers only on `127.0.0.1`.
 
 The server has no password and no accounts: anything that reaches it can edit notes, connect bases and open folders on this machine. The address itself is the boundary: a private network is a boundary, `0.0.0.0` in a café is not. When it starts on anything other than loopback, the server prints each address it answers on, and that there is no password. It answers to an address or to `localhost`, not to another name, and it refuses a request that a page of another site sends. [SECURITY.md](SECURITY.md) says what else the tool guards and how to report a vulnerability.
@@ -236,11 +240,22 @@ Three environment variables change a run: `KBDD_HOME` is where the machine keeps
 
 The list lives in the connections base, `~/.kbdd/connections` (`$KBDD_HOME/connections` when `KBDD_HOME` is set), the only place where absolute paths are allowed ([ADR-0006](kb/02-decisions/ADR-0006-one-machine-many-bases.md)). It is not a person's project: its contents are statements about pairs of projects, and its `bases:` is the list of what is connected. The tool creates it on the first run that needs it, be it `kbdd serve` or `kbdd connect`, and that run recommends versioning the folder: what lies there is written by hand and kept nowhere else. The tool does not run `git init` itself.
 
-`kbdd bases` lists it for a person; `kbdd bases --json` prints the answer of the MCP tool `bases` for a script, with the neighbours and the language each base declares.
+`kbdd bases` lists it for a person; `kbdd bases --json` prints the answer of the MCP tool `bases` for a script, with the neighbours and the language each base declares and the category it is sorted under.
 
 The list is edited in three ways under one rule: `kbdd connect`/`kbdd disconnect`, the connection screen and the MCP tools all call one shared module. What it means to connect, and on what grounds to refuse, is written there once; each of the three decides only how it looks on screen.
 
 A base can be connected read-only: `kbdd connect <folder> --read-only`, the MCP tool `connect` with `read_only: true`, or the connection screen with "read-only" checked beside Connect. The screen marks such a base "read-only" in its list. Every tool reads such a base, and every tool that writes into it refuses with one refusal, `base-read-only`: a note saved by an agent or on the page, knowledge declared, `kbdd build`, `kbdd spa`. `kbdd check` answers for it, and `kbdd build --all` passes it by as `read-only`. When such a base is out of step with its build, `kbdd check` is red, but does not tell you to run `kbdd build`: it says that the base is read-only here and is rebuilt where it is written. The MCP tool `check` says the same with `read_only` in its answer. The mark is a property of the connection on this machine, kept under `read-only:` in the connections base, not in the base's own `base.yaml`: the same base, checked out by its author, stays writable there ([ADR-0012](kb/02-decisions/ADR-0012-read-only-connection.md)). To change it, disconnect the base and connect it again, from the command line or the connection screen. The MCP tools do not lift the mark: `disconnect` refuses such a base, and `connect` refuses to connect it again for writing, under any word or path of the same folder.
+
+Many bases can be sorted by hand, under `categories:` in the connections base ([ADR-0027](kb/02-decisions/ADR-0027-a-person-sorts-the-bases.md)):
+
+```yaml
+categories:
+  tools:
+    kite: {public: kite-public, internal: kite-internal}
+  personal: [garden, poems]
+```
+
+The connection screen then offers a choice of a category, and shows a project as one row with a switch between its bases. The words are yours, and the tool gives them no meaning. `kbdd bases --json` carries them as `category`, `project` and `side`.
 
 Bases link to each other by name, `[contract](neighbour:contracts/example.md)`, where `neighbour` is a word the base declares under `bases:` ([ADR-0007](kb/02-decisions/ADR-0007-links-across-bases.md)), and the name may match nothing on this machine: such a link cannot be verified, but it is not broken ([ADR-0008](kb/02-decisions/ADR-0008-unverifiable-is-not-broken.md)).
 

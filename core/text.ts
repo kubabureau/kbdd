@@ -129,13 +129,20 @@ export function uncommented(text: string): string {
 
 /* An ATX heading: hashes at the start of the line, then space, then the name.
    Closing hashes are not part of the name. The one rule for the reader, a
-   section and a note's title: two rules would disagree about closing hashes. */
-const HEADING = /^(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t\r]*$/;
+   section and a note's title: two rules would disagree about closing hashes.
 
-/* The heading a line is, or null. */
-export function heading(line: string): { level: number; name: string } | null {
+   A heading may end with an id of its own, `{#id}`, the form Pandoc, kramdown
+   and MkDocs read. It is not part of the name either: a note written for one
+   of them links to `#id`, and read as text the id would show in the heading
+   and the link would find nothing. Only this form, one id with no space, at
+   the very end: other attributes in braces stay text. */
+const HEADING = /^(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?(?:[ \t]*\{#([^\s{}]+)\})?[ \t\r]*$/;
+
+/* The heading a line is, or null. `id` is the id it writes for itself, null
+   when it writes none. */
+export function heading(line: string): { level: number; name: string; id: string | null } | null {
   const m = HEADING.exec(line);
-  return m ? { level: m[1].length, name: m[2] } : null;
+  return m ? { level: m[1].length, name: m[2], id: m[3] ?? null } : null;
 }
 
 /* The name of a note's first level-one heading in prose, or null when it has
