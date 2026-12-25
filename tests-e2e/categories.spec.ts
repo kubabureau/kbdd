@@ -28,8 +28,14 @@ test.beforeAll(async () => {
   ({ server, origin } = await serve("registry", PORT.categories + test.info().workerIndex, dir, { KBDD_CEILING: dir, HOME: dir, KBDD_NO_RELOAD: "1" }));
 });
 
-/* The tests share one server, and some of them change the registry. */
-test.beforeEach(() => { writeFileSync(file, asItWas, "utf8"); });
+/* The tests share one server, and some of them change the registry. The server
+   reads the list of bases again only after an act, so one is asked for:
+   without it a base that one test connected stands in the next. */
+test.beforeEach(async ({ request }) => {
+  writeFileSync(file, asItWas, "utf8");
+  const answer = await request.post(`${origin}/bases`, { data: { do: "open", name: "garden" } });
+  expect(answer.ok()).toBe(true);
+});
 test.afterAll(() => { server?.kill(); });
 
 const names = (page: Page) => page.locator("#bases .name");
