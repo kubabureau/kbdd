@@ -728,7 +728,7 @@ function renaming(){
   registry({
     plugged: near,
     /* The tool's own repository, connected under a word nobody has written
-       down anywhere. It calls itself `kbdd`, and that is what the fixture's
+       down anywhere. It calls itself `kbdd-public`, and that is what the fixture's
        `bases:` names. */
     "under-any-word-at-all": ROOT,
   });
