@@ -36,4 +36,4 @@ bases:
   # On the right: what the base calls itself, not the word it is connected
   # under here (ADR-0007). On the left: the word this base's prose calls it.
   neighbour: atlas-neighbour
-  kbdd: kbdd
+  kbdd: kbdd-public

@@ -35,4 +35,4 @@ knowledge:
 # by its root (ADR-0007), and two words that match are a coincidence, not a
 # rule. This pair of words holds that asymmetry.
 bases:
-  tool: kbdd
+  tool: kbdd-public

@@ -53,7 +53,7 @@ kbdd build    # rebuild the generated block of the module map
 kbdd check    # exit 1 on drift, a broken link or an unmet required part; 2 when it cannot read
 ```
 
-The base declares its name, `kbdd`, so a machine that has it connected also takes `kbdd check kbdd`.
+The base declares its name, `kbdd-public`, so a machine that has it connected also takes `kbdd check kbdd-public`.
 
 ## What the base requires of a note
 
