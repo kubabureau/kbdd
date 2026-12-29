@@ -18,7 +18,7 @@ None.
 
 ### Fixed
 
-- A link that carries its own page or script (`data:`, `vbscript:`, `blob:`) never opens in the reader, as one of `javascript:` never did. Browsers stop most of them by themselves.
+- A link that carries its own page or script (`data:`, `vbscript:`, `blob:`, `filesystem:`) never opens in the reader, as one of `javascript:` never did. Browsers stop most of them by themselves.
 
 ## [0.10.0] - 2026-12-25
 

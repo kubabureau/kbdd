@@ -91,7 +91,7 @@ function noteLink(t: string, path: string, section: string | null, world: World)
    refuses these alone: they run code, or carry a page of their own, instead of
    opening something. A browser stops most of them by itself; the reader does
    not rely on it. */
-const NEVER = new Set(["javascript", "data", "vbscript", "blob"]);
+const NEVER = new Set(["javascript", "data", "vbscript", "blob", "filesystem"]);
 
 const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ESCAPES[c]);

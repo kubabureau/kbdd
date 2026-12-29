@@ -171,7 +171,8 @@ function links(){
      and keeps opening the rest. */
   ok("a script in a link goes nowhere, here too",
      md("[hack](javascript:void0)", "", reader()).includes('<a class="wl dead">hack</a>'));
-  for (const url of ["data:text/html,<b>x</b>", "vbscript:x", "blob:https://example.com/1", "DATA:text/html,x"])
+  for (const url of ["data:text/html,<b>x</b>", "vbscript:x", "blob:https://example.com/1", "filesystem:https://example.com/x",
+                     "DATA:text/html,x"])
     ok(`a link that carries its own page or script never opens: ${url}`,
        md(`[hack](${url})`, "", reader()).includes('<a class="wl dead">hack</a>'));
   ok("however it is spelt", md("[hack](JavaScript:void0)", "", reader()).includes('<a class="wl dead">hack</a>'));
