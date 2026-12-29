@@ -88,16 +88,17 @@ function noteLink(t: string, path: string, section: string | null, world: World)
 }
 
 /* The reader opens `obsidian://` and the other schemes a note links to, and
-   refuses this one alone: it runs code in the page instead of opening
-   something. */
-const NEVER = "javascript";
+   refuses these alone: they run code, or carry a page of their own, instead of
+   opening something. A browser stops most of them by itself; the reader does
+   not rely on it. */
+const NEVER = new Set(["javascript", "data", "vbscript", "blob"]);
 
 const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ESCAPES[c]);
 
 const opens = (url: string, world: World) => {
   const scheme = url.slice(0, url.indexOf(":")).toLowerCase();
-  return scheme !== NEVER && (!world.schemes || world.schemes.has(scheme));
+  return !NEVER.has(scheme) && (!world.schemes || world.schemes.has(scheme));
 };
 
 /* Bold, italic and strike over escaped text. An underscore pair is italic only

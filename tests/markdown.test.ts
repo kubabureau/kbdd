@@ -167,10 +167,13 @@ function links(){
   ok("the reader opens an application's scheme",
      html.includes('<a href="obsidian://open?vault=x" target="_blank" rel="noopener">app</a>'));
   ok("and the web", html.includes('<a href="https://example.com" target="_blank" rel="noopener">site</a>'));
-  /* The reader refuses one scheme, the one that runs code in the page, and
-     keeps opening the rest. */
+  /* The reader refuses the schemes that run code or carry a page of their own,
+     and keeps opening the rest. */
   ok("a script in a link goes nowhere, here too",
      md("[hack](javascript:void0)", "", reader()).includes('<a class="wl dead">hack</a>'));
+  for (const url of ["data:text/html,<b>x</b>", "vbscript:x", "blob:https://example.com/1", "DATA:text/html,x"])
+    ok(`a link that carries its own page or script never opens: ${url}`,
+       md(`[hack](${url})`, "", reader()).includes('<a class="wl dead">hack</a>'));
   ok("however it is spelt", md("[hack](JavaScript:void0)", "", reader()).includes('<a class="wl dead">hack</a>'));
   /* `//host/x` names a host, not a place in this application: it is the web,
      and it meets the same scheme rule as any other address. */
