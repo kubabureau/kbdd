@@ -10,7 +10,7 @@ import { queryOf } from "../page/address.ts";
 
 
 /* The page's own reach: it has a map to point a diagram to, and opens any
-   scheme a note links to but the one that runs code. */
+   scheme a note links to but those that run code or carry a page. */
 let world: Pick<World, "hasNote" | "hasFile" | "graph" | "bases"> = NOWHERE;
 let snapshot = false;
 /* Where the project's files answer from this page, as the build that made the
