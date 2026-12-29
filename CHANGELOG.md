@@ -10,6 +10,16 @@ Every version has exactly one section `### Bases`. It tells an installer, which 
 
 The other sections (`Added`, `Changed`, `Fixed`, `Removed`) are for people and have no fixed form.
 
+## [0.10.1] - 2026-12-29
+
+### Bases
+
+None.
+
+### Fixed
+
+- A link that carries its own page or script (`data:`, `vbscript:`, `blob:`, `filesystem:`) never opens in the reader, as one of `javascript:` does not. A space before the address, `[x](< javascript:…>)`, no longer gets any of them past the reader.
+
 ## [0.10.0] - 2026-12-25
 
 ### Bases

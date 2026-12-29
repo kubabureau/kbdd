@@ -31,8 +31,8 @@ export interface World {
      only on an exported snapshot, which is also the only page where a dead link
      means «not exported» rather than «broken» (ADR-0018). */
   gone: string | null;
-  /* The schemes a link may open, lower case; null for any. Either way never
-     `javascript:`, which runs code in the page rather than going anywhere. */
+  /* The schemes a link may open, lower case; null for any. Either way never one
+     of NEVER, which run code or carry a page of their own. */
   schemes: ReadonlySet<string> | null;
   /* What a diagram with nothing drawn for it says instead; null shows its
      source as code. Words of the page that has the map, so not the domain's. */
@@ -88,16 +88,17 @@ function noteLink(t: string, path: string, section: string | null, world: World)
 }
 
 /* The reader opens `obsidian://` and the other schemes a note links to, and
-   refuses this one alone: it runs code in the page instead of opening
-   something. */
-const NEVER = "javascript";
+   refuses these alone: they run code, or carry a page of their own, instead of
+   opening something. A browser stops most of them by itself; the reader does
+   not rely on it. */
+const NEVER = new Set(["javascript", "data", "vbscript", "blob", "filesystem"]);
 
 const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ESCAPES[c]);
 
 const opens = (url: string, world: World) => {
   const scheme = url.slice(0, url.indexOf(":")).toLowerCase();
-  return scheme !== NEVER && (!world.schemes || world.schemes.has(scheme));
+  return !NEVER.has(scheme) && (!world.schemes || world.schemes.has(scheme));
 };
 
 /* Bold, italic and strike over escaped text. An underscore pair is italic only
@@ -117,6 +118,9 @@ function anchor(t: string, u: string, base: string, world: World): string {
      would pass the scheme test and run as a script; and it reads `/\\host` as
      `//host`, off the site in the same tab. */
   if (/[\u0000-\u001f\u007f\\]/.test(u)) return `<a class="wl dead">${t}</a>`;
+  /* Nor does an address begin with a space, which `[x](< …>)` can write: a
+     browser drops it, and the scheme after it was never judged. */
+  if (u !== u.trimStart() && isExternal(u.trimStart())) return `<a class="wl dead">${t}</a>`;
   /* Before the scheme test: `neighbour:` is shaped exactly like a URL scheme,
      and only the base's own declaration separates the two.
 

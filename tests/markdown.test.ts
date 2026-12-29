@@ -167,10 +167,30 @@ function links(){
   ok("the reader opens an application's scheme",
      html.includes('<a href="obsidian://open?vault=x" target="_blank" rel="noopener">app</a>'));
   ok("and the web", html.includes('<a href="https://example.com" target="_blank" rel="noopener">site</a>'));
-  /* The reader refuses one scheme, the one that runs code in the page, and
-     keeps opening the rest. */
+  /* The reader refuses the schemes that run code or carry a page of their own,
+     and keeps opening the rest. */
   ok("a script in a link goes nowhere, here too",
      md("[hack](javascript:void0)", "", reader()).includes('<a class="wl dead">hack</a>'));
+  for (const url of ["data:text/html,<b>x</b>", "vbscript:x", "blob:https://example.com/1", "filesystem:https://example.com/x",
+                     "DATA:text/html,x"])
+    ok(`a link that carries its own page or script never opens: ${url}`,
+       md(`[hack](${url})`, "", reader()).includes('<a class="wl dead">hack</a>'));
+  /* The judge is the browser's own reading of an address, not our pattern: whatever
+     stands before or inside it, no link the reader writes may read as one of these. */
+  const FRONTS = ["", " ", "  ", "\u0001", "\t", "\n", "\u00a0", "\ufeff", "./", "/", "//", "#", "?", "x:"];
+  const BACKS = ["", " ", ".html", "//.html", "//x.md", "#x.md", "//x.md#y", "?x.html", "\t"];
+  const opened: string[] = [];
+  for (const front of FRONTS) for (const scheme of ["javascript", "JaVaScRiPt", "java\tscript", "data", "vbscript", "blob", "filesystem"])
+    for (const back of BACKS) for (const form of ["[a](X)", "[a](<X>)", '[a](X "t")', "[![b](c.png)](<X>)"]){
+      const written = form.replace("X", () => `${front}${scheme}:text/html,1${back}`);
+      for (const [, href] of md(written, "", reader()).matchAll(/href="([^"]*)"/g)){
+        /* An address the browser cannot read opens nothing. */
+        const read = URL.parse(href.replaceAll("&amp;", "&"), "http://base.example/");
+        if (read && /^(javascript|data|vbscript|blob|filesystem):$/.test(read.protocol)) opened.push(JSON.stringify(written));
+      }
+    }
+  ok("no address opens as a page or a script of its own, however it is written", opened.length === 0,
+     `${opened.length}, such as ${opened.slice(0, 4).join(" ")}`);
   ok("however it is spelt", md("[hack](JavaScript:void0)", "", reader()).includes('<a class="wl dead">hack</a>'));
   /* `//host/x` names a host, not a place in this application: it is the web,
      and it meets the same scheme rule as any other address. */
