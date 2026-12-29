@@ -18,7 +18,7 @@ None.
 
 ### Fixed
 
-- A link that carries its own page or script (`data:`, `vbscript:`, `blob:`, `filesystem:`) never opens in the reader, as one of `javascript:` does not. A space before the address, `[x](< javascript:…>)`, no longer gets any of them past the reader. In the browsers tried no such link ran anything.
+- A link that carries its own page or script (`data:`, `vbscript:`, `blob:`, `filesystem:`) never opens in the reader, as one of `javascript:` does not. A space before the address, `[x](< javascript:…>)`, no longer gets any of them past the reader.
 
 ## [0.10.0] - 2026-12-25
 
