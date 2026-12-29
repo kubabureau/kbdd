@@ -36,6 +36,10 @@ export default defineConfig({
       /* Geometry is measured, not guessed, so the size is part of the test:
          the label thresholds hold for this viewport and mean nothing without it. */
       viewport: { width: 1440, height: 900 },
+      /* No name but this computer's own is found, so a test asks nothing of the web.
+         The README of this base shows badges from it, and a page is loaded only when
+         its pictures have come or failed: a slow site turned a reload red. */
+      launchOptions: { args: ["--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1"] },
     },
   })),
 });
